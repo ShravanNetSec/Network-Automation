@@ -1,0 +1,12 @@
+---
+- name: Rollback | replace running config from backup (EOS / IOS)
+  ansible.netcommon.cli_config:
+    config: "{{ lookup('ansible.builtin.file', backup_file) }}"
+    replace: "{{ 'config' if ansible_network_os == 'arista.eos.eos' else omit }}"
+    commit_comment: "netauto rollback {{ backup_file | basename }}"
+  when: ansible_network_os in rollback_cli_replace_platforms
+
+- name: Rollback | merge backup (platforms without config replace)
+  ansible.netcommon.cli_config:
+    config: "{{ lookup('ansible.builtin.file', backup_file) }}"
+  when: ansible_network_os not in rollback_cli_replace_platforms

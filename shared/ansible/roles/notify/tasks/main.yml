@@ -1,0 +1,38 @@
+---
+- name: Notify | ensure log directory
+  ansible.builtin.file:
+    path: "{{ notify_log_file | dirname }}"
+    state: directory
+    mode: "0750"
+  delegate_to: localhost
+  run_once: true
+  check_mode: false
+
+- name: Notify | append audit record
+  ansible.builtin.lineinfile:
+    path: "{{ notify_log_file }}"
+    line: >-
+      {{ {'ts': now(utc=true, fmt='%Y-%m-%dT%H:%M:%SZ'), 'host': inventory_hostname,
+          'status': notify_status, 'change_id': notify_change_id, 'msg': notify_message,
+          'check_mode': ansible_check_mode} | to_json }}
+    create: true
+    mode: "0640"
+  delegate_to: localhost
+  check_mode: false
+
+- name: Notify | post to webhook
+  ansible.builtin.uri:
+    url: "{{ notify_webhook_url }}"
+    method: POST
+    body_format: json
+    body: >-
+      {{ {'text': '[' ~ notify_status | upper ~ '] ' ~ notify_change_id ~ ': ' ~ notify_message}
+         if notify_kind in ['slack', 'generic']
+         else {'@type': 'MessageCard', '@context': 'https://schema.org/extensions',
+               'summary': notify_change_id, 'text': notify_message} }}
+    status_code: [200, 202, 204]
+    timeout: 10
+  delegate_to: localhost
+  when: notify_webhook_url | length > 0
+  check_mode: false
+  no_log: true # the URL itself is a secret for Slack/Teams webhooks

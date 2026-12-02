@@ -1,0 +1,17 @@
+id: P02
+status: done
+validation:
+  - check: Unit tests (offline, fake SSH + in-process PAN-OS mock), 96% coverage
+    result: tested
+  - check: Lint (ruff, black, mypy --strict)
+    result: tested
+  - check: CLI against the dockerized PAN-OS mock over HTTP (new, unchanged, changed runs + real Git repo)
+    result: tested
+  - check: FRR 10.2.1 container via docker exec (real FRR, backed up through the CLI)
+    result: tested
+  - check: Netmiko SSH collection from real CLI devices (cEOS, IOS, ASA, Junos, SR Linux)
+    result: written
+    notes: driver/command mapping unit-tested with fakes; run against containerlab per README section 12
+  - check: Real PAN-OS / Panorama export
+    result: written
+    notes: same API call as the mock; needs a PAN-OS VM

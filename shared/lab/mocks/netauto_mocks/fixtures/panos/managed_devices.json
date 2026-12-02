@@ -1,0 +1,5 @@
+[
+  {"serial": "007900000000001", "hostname": "pa-dc-01a", "ip-address": "192.0.2.11", "model": "PA-VM", "sw-version": "11.1.4", "connected": "yes", "ha-state": "active", "device-group": "DG-DC"},
+  {"serial": "007900000000002", "hostname": "pa-dc-01b", "ip-address": "192.0.2.12", "model": "PA-VM", "sw-version": "11.1.4", "connected": "yes", "ha-state": "passive", "device-group": "DG-DC"},
+  {"serial": "007900000000101", "hostname": "pa-branch-01", "ip-address": "192.0.2.21", "model": "PA-VM", "sw-version": "11.1.2", "connected": "yes", "ha-state": "standalone", "device-group": "DG-BRANCH"}
+]

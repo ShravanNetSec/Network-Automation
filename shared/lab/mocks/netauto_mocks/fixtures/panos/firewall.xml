@@ -1,0 +1,60 @@
+<config version="11.1.0" urldb="paloaltonetworks">
+  <!-- Lab fixture for a mock standalone PA-VM firewall (vsys1). -->
+  <shared/>
+  <devices>
+    <entry name="localhost.localdomain">
+      <deviceconfig><system><hostname>pa-lab-01</hostname></system></deviceconfig>
+      <vsys>
+        <entry name="vsys1">
+          <zone>
+            <entry name="trust"/><entry name="untrust"/><entry name="dmz"/>
+          </zone>
+          <address>
+            <entry name="web-srv-01"><ip-netmask>10.10.10.11/32</ip-netmask></entry>
+            <entry name="app-srv-01"><ip-netmask>10.10.30.21/32</ip-netmask></entry>
+            <entry name="old-jump-host"><ip-netmask>10.10.99.5/32</ip-netmask></entry>
+          </address>
+          <tag>
+            <entry name="managed-by-automation"><color>color5</color></entry>
+          </tag>
+          <external-list>
+            <entry name="edl-threat-ips">
+              <type><ip><url>http://edl-server.lab:8080/edl/ip.txt</url><recurring><five-minute/></recurring></ip></type>
+            </entry>
+          </external-list>
+          <rulebase>
+            <security>
+              <rules>
+                <entry name="block-threat-edl">
+                  <from><member>any</member></from><to><member>any</member></to>
+                  <source><member>edl-threat-ips</member></source><destination><member>any</member></destination>
+                  <source-user><member>any</member></source-user>
+                  <application><member>any</member></application>
+                  <service><member>any</member></service>
+                  <action>drop</action>
+                </entry>
+                <entry name="allow-web">
+                  <from><member>untrust</member></from><to><member>dmz</member></to>
+                  <source><member>any</member></source><destination><member>web-srv-01</member></destination>
+                  <source-user><member>any</member></source-user>
+                  <application><member>ssl</member><member>web-browsing</member></application>
+                  <service><member>application-default</member></service>
+                  <action>allow</action>
+                </entry>
+                <entry name="allow-app">
+                  <from><member>dmz</member></from><to><member>trust</member></to>
+                  <source><member>web-srv-01</member></source><destination><member>app-srv-01</member></destination>
+                  <source-user><member>any</member></source-user>
+                  <application><member>any</member></application>
+                  <service><member>service-https</member></service>
+                  <action>allow</action>
+                </entry>
+              </rules>
+            </security>
+            <nat><rules/></nat>
+          </rulebase>
+        </entry>
+      </vsys>
+    </entry>
+  </devices>
+</config>

@@ -1,0 +1,34 @@
+---
+# Lab-only inventory. Addresses are containerlab management IPs (172.20.20.0/24)
+# or mock servers on 127.0.0.1. Credentials come from env vars, never from this file.
+all:
+  vars:
+    ansible_user: "{{ lookup('ansible.builtin.env', 'LAB_USER') | default('admin', true) }}"
+    ansible_password: "{{ lookup('ansible.builtin.env', 'LAB_PASSWORD') }}"
+    max_devices_per_run: 10
+  children:
+    eos:
+      vars:
+        ansible_connection: ansible.netcommon.network_cli
+        ansible_network_os: arista.eos.eos
+        ansible_become: true
+        ansible_become_method: enable
+      hosts:
+        clab-campus-leaf1: {ansible_host: 172.20.20.11}
+        clab-campus-leaf2: {ansible_host: 172.20.20.12}
+    frr:
+      vars:
+        ansible_connection: ansible.builtin.ssh
+      hosts:
+        clab-core-r1: {ansible_host: 172.20.20.21}
+        clab-core-r2: {ansible_host: 172.20.20.22}
+    panos:
+      vars:
+        ansible_connection: ansible.builtin.local
+        backup_platform: panos
+        provider:
+          ip_address: "{{ ansible_host }}"
+          port: "{{ panos_port | default(443) }}"
+          api_key: "{{ lookup('ansible.builtin.env', 'PANOS_API_KEY') }}"
+      hosts:
+        mock-fw-01: {ansible_host: 127.0.0.1, panos_port: 8443}

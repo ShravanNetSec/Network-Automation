@@ -1,0 +1,13 @@
+id: P04
+status: done
+validation:
+  - check: Unit tests (37-case guard table, real ntc-templates + TTP), 93% coverage
+    result: tested
+  - check: Lint (ruff, black, mypy --strict)
+    result: tested
+  - check: Live run against two real FRR 10.2.1 routers with an Established eBGP session
+    result: tested
+  - check: Netmiko SSH to cEOS/IOS/NX-OS/ASA/Junos
+    result: written
+  - check: Genie parsing (Linux/macOS only)
+    result: written

@@ -1,0 +1,241 @@
+# NetLab device catalog: every device you can put in a lab.
+#
+# image resolution order (see images.py):
+#   1. .local/netlab/images.yml override written by `netlab image-build`
+#   2. newest local docker tag of `image_repo` (filtered by `tag_prefix`)
+#   3. `image_repo:default_tag`
+#
+# Credentials are never stored here. Each device names an env var (password_env);
+# when it is unset the generated inventory falls back to LAB_PASSWORD.
+# Vendor default lab credentials are listed in docs/lab-platform.md.
+devices:
+  cisco-iol-router:
+    title: Cisco IOS-XE router (IOL)
+    vendor: cisco
+    role: router
+    kind: cisco_iol
+    image_repo: vrnetlab/cisco_iol
+    default_tag: "17.12.01"
+    tag_exclude_prefix: "L2-"
+    ram_mb: 512
+    cpus: 1
+    uses_kvm: false
+    max_ports: 15
+    username: admin
+    password_env: NETLAB_CISCO_PASSWORD
+    ansible_network_os: cisco.ios.ios
+    nornir_platform: cisco_ios
+    get_image: >-
+      Cisco Modeling Labs Free (free Cisco account): download the CML reference-platform ISO,
+      copy the IOL binary out of it, then `netlab image-build cisco-iol-router <file>`.
+    build:
+      method: vrnetlab
+      dir: cisco/iol
+
+  cisco-iol-l2:
+    title: Cisco Catalyst L2/L3 switch (IOL-L2)
+    vendor: cisco
+    role: switch
+    kind: cisco_iol
+    type: L2
+    image_repo: vrnetlab/cisco_iol
+    default_tag: "L2-17.12.01"
+    tag_prefix: "L2-"
+    ram_mb: 512
+    cpus: 1
+    uses_kvm: false
+    max_ports: 15
+    username: admin
+    password_env: NETLAB_CISCO_PASSWORD
+    ansible_network_os: cisco.ios.ios
+    nornir_platform: cisco_ios
+    get_image: >-
+      Same CML reference-platform ISO as the IOL router (the IOL-L2 binary).
+      `netlab image-build cisco-iol-l2 <file>`.
+    build:
+      method: vrnetlab
+      dir: cisco/iol
+
+  cisco-c8000v:
+    title: Cisco Catalyst 8000v router (RESTCONF/NETCONF)
+    vendor: cisco
+    role: router
+    kind: cisco_c8000v
+    image_repo: vrnetlab/cisco_c8000v
+    default_tag: "17.15.01a"
+    ram_mb: 4096
+    cpus: 1
+    uses_kvm: true
+    max_ports: 8
+    username: admin
+    password_env: NETLAB_CISCO_PASSWORD
+    ansible_network_os: cisco.ios.ios
+    nornir_platform: cisco_ios
+    get_image: >-
+      software.cisco.com (free Cisco account): Catalyst 8000V Edge, the .qcow2 file.
+      `netlab image-build cisco-c8000v <file.qcow2>`.
+    build:
+      method: vrnetlab
+      dir: cisco/c8000v
+
+  cisco-n9kv:
+    title: Cisco Nexus 9000v switch (NX-OS)
+    vendor: cisco
+    role: switch
+    kind: cisco_n9kv
+    image_repo: vrnetlab/cisco_n9kv
+    default_tag: "10.5.2"
+    ram_mb: 8192
+    cpus: 2
+    uses_kvm: true
+    max_ports: 32
+    username: admin
+    password_env: NETLAB_NXOS_PASSWORD
+    ansible_network_os: cisco.nxos.nxos
+    nornir_platform: cisco_nxos
+    get_image: >-
+      software.cisco.com (free Cisco account): Nexus 9000v, the nexus9300v64 .qcow2 file.
+      `netlab image-build cisco-n9kv <file.qcow2>`.
+    build:
+      method: vrnetlab
+      dir: cisco/n9kv
+
+  paloalto-pavm:
+    title: Palo Alto Networks PA-VM firewall (PAN-OS)
+    vendor: paloalto
+    role: firewall
+    kind: paloalto_panos
+    image_repo: vrnetlab/paloalto_pa-vm
+    default_tag: "11.1.4"
+    ram_mb: 6656
+    cpus: 2
+    uses_kvm: true
+    max_ports: 8
+    username: admin
+    password_env: NETLAB_PANOS_PASSWORD
+    ansible_network_os: ""
+    nornir_platform: paloalto_panos
+    get_image: >-
+      Palo Alto Networks support portal: PA-VM-KVM-<version>.qcow2 (an eval licence comes from
+      your account team; unlicensed it still boots and accepts config, commit and the XML API).
+      `netlab image-build paloalto-pavm <file.qcow2>`.
+    build:
+      method: vrnetlab
+      dir: paloalto/pan
+
+  paloalto-panorama-mock:
+    title: Palo Alto Panorama (repo API mock)
+    vendor: paloalto
+    role: manager
+    kind: linux
+    image_repo: netauto-mocks
+    default_tag: "0.1.0"
+    cmd: panorama --host 0.0.0.0 --port 8000
+    ram_mb: 128
+    cpus: 1
+    uses_kvm: false
+    max_ports: 0
+    username: admin
+    password_env: MOCK_PASSWORD
+    ansible_network_os: ""
+    nornir_platform: ""
+    get_image: >-
+      Built from this repo: `docker compose -f shared/lab/compose/mocks.yml build`
+      (run it where containerlab runs, inside WSL). API on http://<mgmt-ip>:8000.
+    build:
+      method: repo
+      dir: shared/lab/compose/mocks.yml
+
+  arista-ceos:
+    title: Arista EOS switch (cEOS-lab)
+    vendor: arista
+    role: switch
+    kind: arista_ceos
+    image_repo: ceos
+    default_tag: "4.33.1F"
+    ram_mb: 1536
+    cpus: 1
+    uses_kvm: false
+    max_ports: 32
+    username: admin
+    password_env: NETLAB_EOS_PASSWORD
+    ansible_network_os: arista.eos.eos
+    nornir_platform: arista_eos
+    get_image: >-
+      arista.com (free account): cEOS64-lab-<version>.tar.xz.
+      `netlab image-build arista-ceos <file.tar.xz>` (runs docker import).
+    build:
+      method: docker-import
+
+  nokia-srlinux:
+    title: Nokia SR Linux switch/router
+    vendor: nokia
+    role: switch
+    kind: nokia_srlinux
+    image_repo: ghcr.io/nokia/srlinux
+    default_tag: "24.10.1"
+    ram_mb: 1536
+    cpus: 1
+    uses_kvm: false
+    max_ports: 32
+    iface_format: "e1-{n}"
+    username: admin
+    password_env: NETLAB_SRL_PASSWORD
+    ansible_network_os: nokia.srlinux.srlinux
+    nornir_platform: nokia_srl
+    get_image: Public image, pulled automatically on deploy.
+    build:
+      method: pull
+
+  frr:
+    title: FRRouting router (Linux)
+    vendor: frr
+    role: router
+    kind: linux
+    image_repo: quay.io/frrouting/frr
+    default_tag: "10.2.1"
+    ram_mb: 128
+    cpus: 1
+    uses_kvm: false
+    max_ports: 32
+    username: root
+    password_env: ""
+    ansible_network_os: frr.frr.frr
+    nornir_platform: linux
+    get_image: Public image, pulled automatically on deploy.
+    build:
+      method: pull
+
+  linux-host:
+    title: Linux host / client (network-multitool)
+    vendor: linux
+    role: host
+    kind: linux
+    image_repo: ghcr.io/hellt/network-multitool
+    default_tag: latest
+    ram_mb: 64
+    cpus: 1
+    uses_kvm: false
+    max_ports: 4
+    username: root
+    password_env: ""
+    ansible_network_os: ""
+    nornir_platform: linux
+    get_image: Public image, pulled automatically on deploy.
+    build:
+      method: pull
+
+# Known but not deployable through containerlab yet (shown by `netlab catalog`).
+planned:
+  paloalto-panorama:
+    title: Palo Alto Panorama (real VM)
+    reason: Needs 16 GB+ by itself and has no containerlab kind. Planned as a solo libvirt VM (phase 3); needs a 32 GB host.
+  cisco-c9800cl:
+    title: Cisco Catalyst 9800-CL wireless controller
+    reason: No containerlab kind; planned as a generic KVM node (~8 GB).
+  cisco-access-point:
+    title: Cisco access point
+    reason: No vendor ships a virtual AP. Planned as a mock AP inventory behind the 9800-CL.
+  cisco-cat9kv:
+    title: Cisco Catalyst 9000v
+    reason: Needs 18 GB; use cisco-iol-l2 for Catalyst IOS syntax on this PC.

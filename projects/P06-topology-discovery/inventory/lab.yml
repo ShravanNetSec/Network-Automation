@@ -1,0 +1,9 @@
+# P06 lab: three Linux "switches" running lldpd (shared/lab/lldp-docker-lab.ps1).
+# Switches/routers in containerlab (cEOS, SR Linux) can be added with platform eos / ios etc.
+defaults:
+  username_env: LAB_USER
+  password_env: LAB_PASSWORD
+devices:
+  - {name: sw-a, host: 10.99.1.2, platform: linux, role: access, site: lab, data: {container: lldp-sw-a}}
+  - {name: sw-b, host: 10.99.1.3, platform: linux, role: distribution, site: lab, data: {container: lldp-sw-b}}
+  - {name: sw-c, host: 10.99.2.3, platform: linux, role: access, site: lab, data: {container: lldp-sw-c}}

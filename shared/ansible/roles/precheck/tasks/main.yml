@@ -1,0 +1,58 @@
+---
+# Read-only safety checks before a change. Fails the host (so `rescue` and rollback
+# never even start) when the device is not in a state we are willing to change.
+- name: Precheck | blast radius
+  ansible.builtin.assert:
+    that:
+      - ansible_play_hosts_all | length <= precheck_max_devices | int
+    fail_msg: >-
+      This play targets {{ ansible_play_hosts_all | length }} hosts, over the limit of
+      {{ precheck_max_devices }}. Narrow it with --limit or raise max_devices_per_run deliberately.
+    quiet: true
+  run_once: true
+
+- name: Precheck | maintenance window
+  ansible.builtin.assert:
+    that:
+      - now(utc=true, fmt='%H:%M') >= precheck_window_start
+      - now(utc=true, fmt='%H:%M') <= precheck_window_end
+    fail_msg: "Outside the maintenance window {{ precheck_window_start }}-{{ precheck_window_end }} UTC"
+    quiet: true
+  run_once: true
+  when: precheck_window_start | length > 0 and precheck_window_end | length > 0
+
+- name: Precheck | run state commands
+  ansible.netcommon.cli_command:
+    command: "{{ item.command }}"
+  loop: "{{ precheck_commands }}"
+  loop_control:
+    label: "{{ item.name }}"
+  register: precheck_out
+  check_mode: false
+  changed_when: false
+
+- name: Precheck | assert required patterns
+  ansible.builtin.assert:
+    that:
+      - item.0.stdout is ansible.builtin.regex(item.1)
+    fail_msg: "{{ item.0.item.name }}: expected /{{ item.1 }}/ not found"
+    quiet: true
+  loop: "{{ precheck_out.results | ansible.builtin.subelements('item.must_match', skip_missing=True) }}"
+  loop_control:
+    label: "{{ item.0.item.name }}"
+
+- name: Precheck | assert forbidden patterns
+  ansible.builtin.assert:
+    that:
+      - item.0.stdout is not ansible.builtin.regex(item.1)
+    fail_msg: "{{ item.0.item.name }}: forbidden /{{ item.1 }}/ present"
+    quiet: true
+  loop: "{{ precheck_out.results | ansible.builtin.subelements('item.must_not_match', skip_missing=True) }}"
+  loop_control:
+    label: "{{ item.0.item.name }}"
+
+- name: Precheck | store state for postcheck
+  ansible.builtin.set_fact:
+    precheck_state: >-
+      {{ dict(precheck_out.results | map(attribute='item.name')
+              | zip(precheck_out.results | map(attribute='stdout'))) }}

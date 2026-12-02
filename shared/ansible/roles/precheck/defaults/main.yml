@@ -1,0 +1,16 @@
+---
+# Commands whose output is captured before the change and compared afterwards by the
+# postcheck role. Each item:
+#   name:      short id, used as the key in precheck_state
+#   command:   CLI command to run (read-only!)
+#   must_match:     list of regexes that MUST appear (optional)
+#   must_not_match: list of regexes that must NOT appear (optional)
+#   compare:   true -> postcheck fails if the output changed (after normalising)
+precheck_commands: []
+
+# Optional maintenance window, in UTC "HH:MM". Leave empty to skip the check.
+precheck_window_start: ""
+precheck_window_end: ""
+
+# Blast radius: fail the play if it targets more hosts than this.
+precheck_max_devices: "{{ max_devices_per_run | default(10) }}"

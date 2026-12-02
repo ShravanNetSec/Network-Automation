@@ -1,0 +1,42 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+build/
+dist/
+.coverage
+.coverage.*
+htmlcov/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Secrets: only *.example files are committed
+.env
+*.env
+!*.env.example
+.vault_pass*
+*vault-password*
+*.pem
+*.key
+!shared/lab/**/test-ca/*.pem
+
+# Generated
+.local/
+site/
+docs/projects/
+**/backups/
+**/logs/
+**/reports/out/
+shared/ansible/collections/
+clab-*/
+.clab*
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+node_modules/

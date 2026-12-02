@@ -1,0 +1,8 @@
+defaults:
+  username_env: LAB_USER
+  password_env: LAB_PASSWORD
+devices:
+  - {name: leaf1, host: 172.20.20.11, platform: eos, role: leaf, site: lab-dc1}
+  - {name: leaf2, host: 172.20.20.12, platform: eos, role: leaf, site: lab-dc1}
+  - {name: r1, host: 172.20.20.21, platform: frr, role: router, site: lab-dc1, data: {container: clab-core-r1}}
+  - {name: r2, host: 172.20.20.22, platform: frr, role: router, site: lab-dc1, data: {container: clab-core-r2}}

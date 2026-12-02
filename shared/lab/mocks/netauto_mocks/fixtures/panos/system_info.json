@@ -1,0 +1,30 @@
+{
+  "firewall": {
+    "hostname": "pa-lab-01",
+    "ip-address": "192.0.2.10",
+    "model": "PA-VM",
+    "serial": "007900000000001",
+    "sw-version": "11.1.4",
+    "app-version": "8890-9012",
+    "threat-version": "8890-9012",
+    "av-version": "5012-5530",
+    "wildfire-version": "0",
+    "url-filtering-version": "20261120.20012",
+    "uptime": "12 days, 4:10:33",
+    "family": "vm",
+    "operational-mode": "normal",
+    "multi-vsys": "off"
+  },
+  "panorama": {
+    "hostname": "panorama-lab",
+    "ip-address": "192.0.2.5",
+    "model": "Panorama",
+    "serial": "000700000000001",
+    "sw-version": "11.1.4",
+    "app-version": "8890-9012",
+    "uptime": "40 days, 1:02:03",
+    "family": "pc",
+    "system-mode": "panorama",
+    "operational-mode": "normal"
+  }
+}

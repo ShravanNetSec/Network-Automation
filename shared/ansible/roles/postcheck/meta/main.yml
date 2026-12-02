@@ -1,0 +1,11 @@
+---
+galaxy_info:
+  role_name: postcheck
+  namespace: netauto
+  author: netauto-library
+  description: Post-change verification against precheck state
+  license: MIT
+  min_ansible_version: "2.16"
+  platforms: []
+  galaxy_tags: [network, safety]
+dependencies: []

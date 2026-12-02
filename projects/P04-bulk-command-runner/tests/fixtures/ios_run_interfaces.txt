@@ -1,0 +1,11 @@
+interface GigabitEthernet1
+ description uplink to core1
+ ip address 10.0.0.1 255.255.255.0
+!
+interface GigabitEthernet2
+ description spare port
+ shutdown
+!
+interface Loopback0
+ ip address 10.255.0.1 255.255.255.255
+!

@@ -1,0 +1,46 @@
+[
+  {
+    "id": "web-tier", "display_name": "web-tier", "resource_type": "Group",
+    "path": "/infra/domains/default/groups/web-tier", "relative_path": "web-tier",
+    "parent_path": "/infra/domains/default", "marked_for_delete": false,
+    "_revision": 0, "_create_time": 1730000000000, "_last_modified_time": 1730000000000,
+    "expression": [{"resource_type": "Condition", "member_type": "VirtualMachine", "key": "Tag", "operator": "EQUALS", "value": "app|web"}]
+  },
+  {
+    "id": "app-tier", "display_name": "app-tier", "resource_type": "Group",
+    "path": "/infra/domains/default/groups/app-tier", "relative_path": "app-tier",
+    "parent_path": "/infra/domains/default", "marked_for_delete": false,
+    "_revision": 0, "_create_time": 1730000000000, "_last_modified_time": 1730000000000,
+    "expression": [{"resource_type": "Condition", "member_type": "VirtualMachine", "key": "Tag", "operator": "EQUALS", "value": "app|app"}]
+  },
+  {
+    "id": "orphan-group", "display_name": "orphan-group", "resource_type": "Group",
+    "path": "/infra/domains/default/groups/orphan-group", "relative_path": "orphan-group",
+    "parent_path": "/infra/domains/default", "marked_for_delete": false,
+    "_revision": 2, "_create_time": 1690000000000, "_last_modified_time": 1700000000000,
+    "expression": [{"resource_type": "IPAddressExpression", "ip_addresses": ["10.30.99.0/24"]}]
+  },
+  {
+    "id": "app-3tier", "display_name": "app-3tier", "resource_type": "SecurityPolicy",
+    "path": "/infra/domains/default/security-policies/app-3tier", "relative_path": "app-3tier",
+    "parent_path": "/infra/domains/default", "marked_for_delete": false,
+    "_revision": 1, "_create_time": 1730000000000, "_last_modified_time": 1730000000000,
+    "category": "Application", "sequence_number": 10, "stateful": true, "tcp_strict": true
+  },
+  {
+    "id": "web-to-app", "display_name": "web-to-app", "resource_type": "Rule",
+    "path": "/infra/domains/default/security-policies/app-3tier/rules/web-to-app", "relative_path": "web-to-app",
+    "parent_path": "/infra/domains/default/security-policies/app-3tier", "marked_for_delete": false,
+    "_revision": 0, "_create_time": 1730000000000, "_last_modified_time": 1730000000000,
+    "sequence_number": 10, "action": "ALLOW", "direction": "IN_OUT", "logged": true,
+    "source_groups": ["/infra/domains/default/groups/web-tier"],
+    "destination_groups": ["/infra/domains/default/groups/app-tier"],
+    "services": ["/infra/services/HTTPS"], "scope": ["ANY"]
+  },
+  {
+    "id": "HTTPS", "display_name": "HTTPS", "resource_type": "Service",
+    "path": "/infra/services/HTTPS", "relative_path": "HTTPS", "parent_path": "/infra",
+    "marked_for_delete": false, "_revision": 0, "_create_time": 1600000000000, "_last_modified_time": 1600000000000,
+    "service_entries": [{"resource_type": "L4PortSetServiceEntry", "id": "HTTPS", "l4_protocol": "TCP", "destination_ports": ["443"]}]
+  }
+]

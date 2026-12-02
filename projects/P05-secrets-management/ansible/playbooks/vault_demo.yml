@@ -1,0 +1,31 @@
+---
+# Two ways a playbook gets secrets, side by side:
+#   1. Ansible Vault: group_vars/all/vault.yml is encrypted at rest; decrypted in memory at runtime.
+#   2. HashiCorp Vault: fetched at runtime with the AppRole machine identity; never on disk.
+#
+#   ansible-playbook playbooks/vault_demo.yml --vault-id lab@prompt     (demo password: see README)
+- name: Secrets demo (no secret is ever printed)
+  hosts: localhost
+  gather_facts: false
+  vars:
+    vault_addr: "{{ lookup('ansible.builtin.env', 'VAULT_ADDR') | default('http://127.0.0.1:8200', true) }}"
+  tasks:
+    - name: Ansible Vault | the encrypted variable is available in memory
+      ansible.builtin.assert:
+        that:
+          - lab_api_token | length >= 16
+        quiet: true
+      no_log: true
+
+    - name: HashiCorp Vault | read the PAN-OS secret with AppRole (KV v2)
+      ansible.builtin.set_fact:
+        panos_secret: >-
+          {{ lookup('community.hashi_vault.vault_kv2_get', 'netauto/panos/pa-lab-01',
+                    url=vault_addr, auth_method='approle',
+                    role_id=lookup('ansible.builtin.env', 'VAULT_ROLE_ID'),
+                    secret_id=lookup('ansible.builtin.env', 'VAULT_SECRET_ID')).secret }}
+      no_log: true
+
+    - name: HashiCorp Vault | prove we got it without showing it
+      ansible.builtin.debug:
+        msg: "api_key length={{ panos_secret.api_key | length }}, user={{ panos_secret.username }}"

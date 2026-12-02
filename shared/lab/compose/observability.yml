@@ -1,0 +1,27 @@
+# Prometheus + Grafana base stack. P36 adds gNMIc and Telegraf on top.
+#   docker compose -f shared/lab/compose/observability.yml up -d
+# Grafana: http://127.0.0.1:3000 (admin password taken from GRAFANA_ADMIN_PASSWORD)
+name: netauto-observability
+
+services:
+  prometheus:
+    image: prom/prometheus:v2.55.1
+    command: ["--config.file=/etc/prometheus/prometheus.yml", "--storage.tsdb.retention.time=7d"]
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prom-data:/prometheus
+    ports: ["127.0.0.1:9090:9090"]
+    restart: unless-stopped
+  grafana:
+    image: grafana/grafana:11.3.1
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?set GRAFANA_ADMIN_PASSWORD in your shell or .env}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+    ports: ["127.0.0.1:3000:3000"]
+    volumes: [grafana-data:/var/lib/grafana]
+    restart: unless-stopped
+
+volumes:
+  prom-data:
+  grafana-data:

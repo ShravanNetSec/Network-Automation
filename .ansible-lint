@@ -1,0 +1,16 @@
+---
+profile: production
+exclude_paths:
+  - collections/
+  - ../../.venv/
+  - ../../site/
+# Shared roles are consumed via roles_path, not Galaxy.
+skip_list:
+  - meta-runtime[unsupported-version]
+  - galaxy[no-changelog]
+kinds:
+  - playbook: "**/playbooks/*.yml"
+  - tasks: "**/roles/*/tasks/*.yml"
+  - vars: "**/roles/*/defaults/*.yml"
+  - meta: "**/roles/*/meta/main.yml"
+  - yaml: "**/inventory/*.yml"

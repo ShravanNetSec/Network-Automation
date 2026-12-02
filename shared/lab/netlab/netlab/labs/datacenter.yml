@@ -1,0 +1,27 @@
+# Small data-centre pod: one real Nexus 9000v spine, two Catalyst (IOL-L2) leaves.
+# A second N9Kv does not fit in 16 GB of host RAM. With 32 GB, change leaf1/leaf2 to cisco-n9kv.
+# Practice: NX-OS automation (cisco.nxos), VLAN/VXLAN intent, compliance checks.
+#
+#            spine1 (NX-OS)
+#            /          \
+#        leaf1          leaf2
+#        /   \          /   \
+#      srv1  srv2    srv3  srv4
+name: datacenter
+description: Nexus 9000v spine + 2 IOL-L2 leaves + 4 servers.
+mgmt_subnet: 172.30.3.0/24
+nodes:
+  spine1: {device: cisco-n9kv}
+  leaf1: {device: cisco-iol-l2}
+  leaf2: {device: cisco-iol-l2}
+  srv1: {device: linux-host, ip: 10.30.10.11/24, gateway: 10.30.10.1}
+  srv2: {device: linux-host, ip: 10.30.20.12/24, gateway: 10.30.20.1}
+  srv3: {device: linux-host, ip: 10.30.10.13/24, gateway: 10.30.10.1}
+  srv4: {device: linux-host, ip: 10.30.20.14/24, gateway: 10.30.20.1}
+links:
+  - [spine1:eth1, leaf1:eth1]
+  - [spine1:eth2, leaf2:eth1]
+  - [leaf1:eth2, srv1:eth1]
+  - [leaf1:eth3, srv2:eth1]
+  - [leaf2:eth2, srv3:eth1]
+  - [leaf2:eth3, srv4:eth1]

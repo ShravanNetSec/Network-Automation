@@ -1,0 +1,11 @@
+---
+galaxy_info:
+  role_name: notify
+  namespace: netauto
+  author: netauto-library
+  description: Audit log + optional Slack/Teams webhook notification
+  license: MIT
+  min_ansible_version: "2.16"
+  platforms: []
+  galaxy_tags: [network, chatops]
+dependencies: []

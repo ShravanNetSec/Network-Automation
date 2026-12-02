@@ -1,0 +1,38 @@
+{#-
+  Shared Jinja2 macros. Import them in a project template with:
+      {% import 'macros.j2' as m %}
+  and add shared/templates to the template search path (netauto_common.reporting.make_env
+  does this when you pass extra_dirs=[... , SHARED_MACROS]).
+-#}
+
+{#- Header stamped on every generated config so engineers know not to hand-edit it. -#}
+{% macro managed_banner(source, comment='!') -%}
+{{ comment }} ---------------------------------------------------------------
+{{ comment }} MANAGED BY AUTOMATION - generated from {{ source }}
+{{ comment }} Manual changes will be overwritten (and flagged as drift).
+{{ comment }} ---------------------------------------------------------------
+{%- endmacro %}
+
+{#- Interface description in a predictable, parseable format. -#}
+{% macro intf_description(peer, peer_port='', purpose='') -%}
+description {{ [peer, peer_port, purpose] | select | join(' | ') | truncate(200, true, '') }}
+{%- endmacro %}
+
+{#- Cisco/Arista-style extended ACL entry from a dict. -#}
+{% macro acl_entry(r) -%}
+{{ r.seq }} {{ r.action }} {{ r.proto | default('ip') }} {{ r.src | default('any') }} {{ r.dst | default('any') }}
+{%- if r.port is defined %} eq {{ r.port }}{% endif %}
+{%- if r.log | default(false) %} log{% endif %}
+{%- endmacro %}
+
+{#- PAN-OS <member> list from a list or a single string. -#}
+{% macro members(items) -%}
+{% for i in ([items] if items is string else items) %}<member>{{ i | e }}</member>{% endfor %}
+{%- endmacro %}
+
+{#- PAN-OS address object entry (XML element for type=config&action=set). -#}
+{% macro panos_address(name, value, kind='ip-netmask', description='', tags=[]) -%}
+<entry name="{{ name | e }}"><{{ kind }}>{{ value | e }}</{{ kind }}>
+{%- if description %}<description>{{ description | e }}</description>{% endif %}
+{%- if tags %}<tag>{{ members(tags) }}</tag>{% endif %}</entry>
+{%- endmacro %}

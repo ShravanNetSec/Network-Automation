@@ -1,0 +1,9 @@
+---
+# PAN-OS: export the running config over the XML API (type=export&category=configuration).
+- name: Backup | export PAN-OS running configuration
+  paloaltonetworks.panos.panos_export:
+    provider: "{{ provider }}"
+    category: configuration
+    filename: "{{ backup_file }}"
+  delegate_to: localhost
+  check_mode: false

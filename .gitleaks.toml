@@ -1,0 +1,16 @@
+title = "netauto-library gitleaks config"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Documented lab-only placeholders"
+paths = [
+  '''\.env\.example$''',
+  '''netbox\.env\.example$''',
+  '''\.secrets\.baseline$''',
+]
+regexes = [
+  '''CHANGE_ME''',
+  '''lab-only-placeholder''',
+]

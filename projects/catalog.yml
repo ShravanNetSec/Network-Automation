@@ -1,0 +1,68 @@
+# Single source of truth for the project catalogue.
+# tools/build_index.py renders the README index and the PROGRESS table from this file
+# plus each project's projects/<ID>-<slug>/project.yml (status + validation).
+# level: beginner | intermediate | advanced | capstone
+# One project per line on purpose, so the file reads like a table.
+# yamllint disable rule:line-length
+tiers:
+  1: Foundations & Operations
+  2: Switching
+  3: Routing
+  4: Firewalls & Security
+  5: NAC & Identity
+  6: Cloud & Hybrid
+  7: Validation, Compliance & Observability
+  8: Platform, CI/CD & Self-Service
+  9: Bonus
+
+projects:
+  - {id: P01, tier: 1, level: beginner, slug: netbox-source-of-truth, title: "Network Source of Truth with NetBox + dynamic inventory", tools: [NetBox, pynetbox, Ansible inventory plugin]}
+  - {id: P02, tier: 1, level: beginner, slug: config-backup-to-git, title: "Multi-vendor config backup to Git with diffs and alerts", tools: [Nornir, Netmiko, NAPALM, GitPython]}
+  - {id: P03, tier: 1, level: beginner, slug: health-check-report, title: "Device health check and facts report (HTML/Excel)", tools: [NAPALM, pyATS/Genie, Jinja2]}
+  - {id: P04, tier: 1, level: beginner, slug: bulk-command-runner, title: "Bulk command runner with structured parsing", tools: [Netmiko, TextFSM, TTP, Genie]}
+  - {id: P05, tier: 1, level: beginner, slug: secrets-management, title: "Secrets and credential management patterns", tools: [Ansible Vault, HashiCorp Vault, keyring]}
+  - {id: P06, tier: 1, level: intermediate, slug: topology-discovery, title: "LLDP/CDP discovery and auto-generated topology diagrams", tools: [Nornir, N2G, Graphviz, Mermaid]}
+  - {id: P07, tier: 2, level: beginner, slug: vlan-lifecycle, title: "VLAN lifecycle: create/modify/retire with dependency checks", tools: [Ansible, cisco.ios, cisco.nxos, arista.eos]}
+  - {id: P08, tier: 2, level: intermediate, slug: access-port-provisioning, title: "Self-service access ports with 802.1X/MAB templates", tools: [Ansible, Jinja2, NetBox]}
+  - {id: P09, tier: 2, level: intermediate, slug: interface-stp-audit, title: "Interface/STP/err-disable audit and safe remediation", tools: [Nornir, Genie]}
+  - {id: P10, tier: 2, level: advanced, slug: os-upgrade-orchestration, title: "OS upgrade orchestration with state diff and rollback", tools: [Ansible, pyATS]}
+  - {id: P11, tier: 2, level: advanced, slug: campus-fabric-generation, title: "Campus fabric day-0/day-1 config from intent YAML", tools: [Jinja2, Ansible, containerlab]}
+  - {id: P12, tier: 3, level: intermediate, slug: bgp-provisioning, title: "BGP peer provisioning and validation", tools: [Ansible, NAPALM, containerlab, FRR]}
+  - {id: P13, tier: 3, level: intermediate, slug: igp-compliance-drift, title: "OSPF/IS-IS compliance and drift detection", tools: [Batfish, Nornir]}
+  - {id: P14, tier: 3, level: intermediate, slug: routing-policy-as-code, title: "Prefix-list/route-map management as code", tools: [Jinja2, Ansible]}
+  - {id: P15, tier: 3, level: advanced, slug: batfish-what-if, title: "Pre-change what-if: reachability and ACL impact", tools: [Batfish, pybatfish]}
+  - {id: P16, tier: 3, level: intermediate, slug: state-snapshot-diff, title: "Network state snapshot and diff around maintenance", tools: [pyATS learn/diff]}
+  - {id: P17, tier: 4, level: intermediate, slug: panorama-policy-as-code-ansible, title: "Panorama policy-as-code (Ansible + pan-os-python)", tools: [paloaltonetworks.panos, pan-os-python, PAN XML/REST API]}
+  - {id: P18, tier: 4, level: intermediate, slug: panorama-policy-as-code-terraform, title: "Panorama policy-as-code with Terraform (vs Ansible)", tools: [Terraform panos provider]}
+  - {id: P19, tier: 4, level: intermediate, slug: object-dag-sync, title: "Address/service object and DAG sync from source of truth", tools: [pan-os-python, User-ID/tag API, NetBox]}
+  - {id: P20, tier: 4, level: advanced, slug: rule-hygiene-analyzer, title: "Firewall rule hygiene analyzer (report-only default)", tools: [pan-os-python, hit-count API, pandas]}
+  - {id: P21, tier: 4, level: advanced, slug: firewall-change-pipeline, title: "Firewall change-request pipeline: ticket to commit", tools: [GitHub Actions, Python, Panorama API, ServiceNow]}
+  - {id: P22, tier: 4, level: advanced, slug: panos-ha-upgrade, title: "PAN-OS HA-aware upgrade and content updates", tools: [paloaltonetworks.panos, pan-os-python]}
+  - {id: P23, tier: 4, level: intermediate, slug: threat-intel-edl, title: "Threat intel to firewall via validated, aged EDLs", tools: [Python, FastAPI, MISP/OTX mock]}
+  - {id: P24, tier: 4, level: intermediate, slug: cisco-asa-automation, title: "Cisco ASA ACL/object-group/NAT automation and compliance", tools: [cisco.asa, Netmiko]}
+  - {id: P25, tier: 4, level: advanced, slug: asa-to-panos-migration, title: "ASA to Palo Alto migration helper with verification", tools: [ciscoconfparse, pan-os-python]}
+  - {id: P26, tier: 4, level: advanced, slug: nsx-dfw-microsegmentation, title: "NSX DFW micro-segmentation as code", tools: [Terraform NSX-T provider, NSX Policy API]}
+  - {id: P27, tier: 4, level: capstone, slug: firewall-incident-automation, title: "Firewall incident automation P1/P2/P3 (SOAR pattern)", tools: [Python, Panorama API, Slack/Teams webhooks]}
+  - {id: P28, tier: 4, level: intermediate, slug: fortigate-policy-automation, title: "FortiGate policy automation (mirrors P17)", tools: [fortinet.fortios]}
+  - {id: P29, tier: 4, level: capstone, slug: unified-firewall-abstraction, title: "One intent YAML rendered to PAN, ASA, FortiGate, NSX", tools: [Python plugins, Jinja2]}
+  - {id: P30, tier: 5, level: intermediate, slug: ise-ers-automation, title: "Cisco ISE ERS automation and bulk onboarding", tools: [requests, ISE ERS API, ciscoisesdk]}
+  - {id: P31, tier: 5, level: advanced, slug: siem-to-ise-anc, title: "SIEM alert to ISE ANC quarantine with auto-release", tools: [ISE ANC API, FastAPI]}
+  - {id: P32, tier: 6, level: intermediate, slug: aws-network-foundation, title: "AWS network foundation as code (VPC/TGW/SG/Flow Logs)", tools: [Terraform AWS, LocalStack]}
+  - {id: P33, tier: 6, level: intermediate, slug: aws-sg-nfw-audit, title: "AWS Security Group and Network Firewall auditing", tools: [boto3, Terraform]}
+  - {id: P34, tier: 6, level: advanced, slug: hybrid-ipsec-vpn, title: "Hybrid IPsec VPN: on-prem firewall to AWS from one definition", tools: [Terraform, pan-os-python]}
+  - {id: P35, tier: 7, level: intermediate, slug: golden-config-compliance, title: "Golden-config compliance engine with scored reports", tools: [Batfish, ciscoconfparse, Jinja2]}
+  - {id: P36, tier: 7, level: advanced, slug: streaming-telemetry-stack, title: "Streaming telemetry: gNMI to Prometheus/Grafana", tools: [gNMIc, Telegraf, Prometheus, Grafana]}
+  - {id: P37, tier: 7, level: advanced, slug: event-driven-remediation, title: "Event-driven auto-remediation with EDA rulebooks", tools: [Event-Driven Ansible]}
+  - {id: P38, tier: 7, level: intermediate, slug: ipam-dns-dhcp, title: "IPAM/DNS/DHCP: next free IP to DNS to DHCP reservation", tools: [NetBox, Infoblox WAPI mock]}
+  - {id: P39, tier: 7, level: intermediate, slug: certificate-lifecycle, title: "Certificate lifecycle on firewalls/load balancers", tools: [Python, PAN API, ACME]}
+  - {id: P40, tier: 8, level: advanced, slug: netdevops-cicd, title: "NetDevOps CI/CD: lint to Batfish to lab to staged deploy", tools: [GitHub Actions, containerlab]}
+  - {id: P41, tier: 8, level: intermediate, slug: awx-platform, title: "AWX/AAP: RBAC, credentials, surveys, workflows", tools: [AWX, awx.awx]}
+  - {id: P42, tier: 8, level: capstone, slug: self-service-portal, title: "Self-service network portal with approval workflow", tools: [FastAPI, AWX API]}
+  - {id: P43, tier: 8, level: advanced, slug: chatops-bot, title: "Read-only ChatOps bot for Slack/Teams", tools: [Slack Bolt, Nornir]}
+  - {id: P44, tier: 8, level: capstone, slug: ai-ops-mcp-server, title: "Read-only MCP server for AI-assisted network operations", tools: [Python MCP SDK, NetBox, pan-os-python]}
+  - {id: P45, tier: 8, level: capstone, slug: branch-ztp-capstone, title: "Capstone: branch zero-touch provisioning end to end", tools: [Everything above]}
+  - {id: P46, tier: 9, level: intermediate, slug: f5-as3, title: "F5 BIG-IP AS3 declarative automation", tools: [AS3, Ansible]}
+  - {id: P47, tier: 9, level: intermediate, slug: meraki-api, title: "Cisco Meraki API: SSIDs, firmware, org audits", tools: [Meraki Dashboard API]}
+  - {id: P48, tier: 9, level: intermediate, slug: dr-config-restore, title: "DR config-restore runbook automation", tools: [Ansible, Nornir]}
+  - {id: P49, tier: 9, level: intermediate, slug: junos-pyez, title: "Juniper Junos PyEZ automation", tools: [PyEZ]}
+  - {id: P50, tier: 9, level: advanced, slug: compliance-evidence-pack, title: "Compliance evidence pack (ISO 27001 / PCI-DSS mapping)", tools: [Python, Jinja2]}

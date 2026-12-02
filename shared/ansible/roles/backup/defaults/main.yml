@@ -1,0 +1,16 @@
+---
+# Where backups land on the control node. One sub-directory per host.
+backup_root: "{{ playbook_dir }}/backups"
+# How many backups to keep per host (older ones are pruned locally, never on the device).
+backup_keep: 30
+# Platform family: cli (IOS/IOS-XE/NX-OS/EOS/Junos via network_cli) or panos.
+# Set backup_platform: panos in the panos group vars (see inventory/lab.yml).
+backup_platform: cli
+# Command used for CLI platforms, keyed by ansible_network_os.
+backup_cli_commands:
+  cisco.ios.ios: show running-config
+  cisco.nxos.nxos: show running-config
+  arista.eos.eos: show running-config
+  cisco.asa.asa: show running-config
+  junipernetworks.junos.junos: show configuration | display set
+backup_cli_command: "{{ backup_cli_commands[ansible_network_os] | default('show running-config') }}"

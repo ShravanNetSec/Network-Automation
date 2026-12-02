@@ -1,0 +1,5 @@
+{
+  "local-info": {"state": "active", "priority": "100", "preemptive": "no", "mgmt-ip": "192.0.2.11/24", "build-rel": "11.1.4", "app-version": "8890-9012", "state-sync": "Complete"},
+  "peer-info": {"state": "passive", "priority": "110", "mgmt-ip": "192.0.2.12/24", "build-rel": "11.1.4", "app-version": "8890-9012", "conn-status": "up"},
+  "running-sync": {"running-sync": "synchronized", "running-sync-enabled": "yes"}
+}

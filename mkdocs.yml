@@ -1,0 +1,104 @@
+site_name: Network Automation Project Library
+site_description: Learn and deploy network automation, from foundations to firewall policy-as-code.
+repo_url: ""
+docs_dir: docs
+strict: true
+
+theme:
+  name: material
+  features:
+    - navigation.sections
+    - navigation.top
+    - navigation.indexes
+    - search.suggest
+    - search.highlight
+    - content.code.copy
+    - content.code.annotate
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: indigo
+      toggle: {icon: material/weather-night, name: Dark mode}
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: indigo
+      toggle: {icon: material/weather-sunny, name: Light mode}
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - def_list
+  - footnotes
+  - tables
+  - toc: {permalink: true}
+  - pymdownx.details
+  - pymdownx.highlight: {anchor_linenums: true}
+  - pymdownx.inlinehilite
+  - pymdownx.snippets:
+      base_path: [docs/00-foundations/examples]
+      check_paths: true
+  - pymdownx.tabbed: {alternate_style: true}
+  - pymdownx.tasklist: {custom_checkbox: true}
+  - pymdownx.emoji:
+      emoji_index: !!python/name:material.extensions.emoji.twemoji
+      emoji_generator: !!python/name:material.extensions.emoji.to_svg
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+
+validation:
+  omitted_files: info
+  absolute_links: warn
+  unrecognized_links: warn
+
+nav:
+  - Home: index.md
+  - Learning paths: learning-paths.md
+  - Foundations:
+      - 00-foundations/index.md
+      - 1 Why automate: 00-foundations/01-why-automation.md
+      - 2 Tooling landscape: 00-foundations/02-tooling-landscape.md
+      - 3 Data models & formats: 00-foundations/03-data-models-formats.md
+      - 4 APIs for security engineers: 00-foundations/04-apis-for-security-engineers.md
+      - 5 Source of truth: 00-foundations/05-source-of-truth.md
+      - 6 Jinja2: 00-foundations/06-jinja2.md
+      - 7 Parsing: 00-foundations/07-parsing.md
+      - 8 Idempotency & drift: 00-foundations/08-idempotency-drift.md
+      - 9 Testing pyramid: 00-foundations/09-testing-pyramid.md
+      - 10 Git workflow: 00-foundations/10-git-workflow.md
+      - 11 CI/CD: 00-foundations/11-cicd.md
+      - 12 Secrets: 00-foundations/12-secrets.md  # pragma: allowlist secret (nav label)
+      - 13 Safe change design: 00-foundations/13-safe-change-design.md
+      - 14 Observability: 00-foundations/14-observability.md
+      - 15 Event-driven & SOAR: 00-foundations/15-event-driven-soar.md
+      - 16 Lab building: 00-foundations/16-lab-building.md
+      - 17 AI in NetOps: 00-foundations/17-ai-in-netops.md
+  - Cheat sheets:
+      - cheatsheets/index.md
+      - Ansible: cheatsheets/ansible.md
+      - Netmiko: cheatsheets/netmiko.md
+      - Nornir: cheatsheets/nornir.md
+      - NAPALM: cheatsheets/napalm.md
+      - pan-os-python: cheatsheets/pan-os-python.md
+      - PAN-OS XML API: cheatsheets/panos-xml-api.md
+      - Terraform: cheatsheets/terraform.md
+      - Jinja2: cheatsheets/jinja2.md
+      - Git: cheatsheets/git.md
+      - Regex / TextFSM: cheatsheets/regex-textfsm.md
+  - Decision guides:
+      - decision-guides/index.md
+      - Automation tool: decision-guides/tool-selection.md
+      - Connection library: decision-guides/connection-libraries.md
+      - Output parser: decision-guides/parsers.md
+      - Firewall automation: decision-guides/firewall-automation.md
+      - Where it runs: decision-guides/orchestration.md
+      - When not to automate: decision-guides/when-not-to-automate.md
+      - Dependency policy: decision-guides/dependency-policy.md
+  - Projects: projects/index.md
+  - Shared library: shared-library.md
+  - Lab guide: lab.md
+  - NetLab platform: lab-platform.md
+  - Contributing: contributing.md
+  - Glossary: glossary.md

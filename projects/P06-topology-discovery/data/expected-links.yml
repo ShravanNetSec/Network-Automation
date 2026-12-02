@@ -1,0 +1,7 @@
+# Intended physical links (in production: export from NetBox cables, P01 Level 2).
+# sw-c <-> sw-a is intended (a redundant path) but NOT cabled in the lab, so discovery
+# reports it as MISSING. That's the point of comparing intent with reality.
+links:
+  - {a: "sw-a:eth0", b: "sw-b:eth0"}
+  - {a: "sw-b:eth1", b: "sw-c:eth0"}
+  - {a: "sw-c:eth1", b: "sw-a:eth1"}

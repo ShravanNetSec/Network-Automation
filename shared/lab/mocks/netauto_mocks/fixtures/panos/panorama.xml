@@ -1,0 +1,147 @@
+<config version="11.1.0" urldb="paloaltonetworks">
+  <!-- Lab fixture for the mock Panorama. Every address uses documentation or RFC1918 space.
+       Hygiene problems are seeded on purpose (see the comments) so P20 has something to find. -->
+  <shared>
+    <address>
+      <entry name="web-srv-01"><ip-netmask>10.10.10.11/32</ip-netmask><tag><member>prod</member></tag></entry>
+      <entry name="web-srv-02"><ip-netmask>10.10.10.12/32</ip-netmask><tag><member>prod</member></tag></entry>
+      <entry name="dns-int-01"><ip-netmask>10.10.20.53/32</ip-netmask></entry>
+      <entry name="branch-lan"><ip-netmask>10.50.0.0/16</ip-netmask></entry>
+      <!-- unused object: nothing references it -->
+      <entry name="legacy-ftp"><ip-netmask>10.10.99.21/32</ip-netmask><description>decom 2023?</description></entry>
+      <entry name="partner-net"><ip-netmask>198.51.100.0/24</ip-netmask></entry>
+    </address>
+    <address-group>
+      <entry name="web-servers"><static><member>web-srv-01</member><member>web-srv-02</member></static></entry>
+      <entry name="dag-quarantine"><dynamic><filter>'quarantine'</filter></dynamic></entry>
+    </address-group>
+    <service>
+      <entry name="tcp-8443"><protocol><tcp><port>8443</port></tcp></protocol></entry>
+      <!-- unused service -->
+      <entry name="tcp-2121"><protocol><tcp><port>2121</port></tcp></protocol></entry>
+    </service>
+    <tag>
+      <entry name="prod"><color>color1</color></entry>
+      <entry name="pci"><color>color3</color></entry>
+      <entry name="quarantine"><color>color2</color></entry>
+    </tag>
+  </shared>
+  <devices>
+    <entry name="localhost.localdomain">
+      <device-group>
+        <entry name="DG-DC">
+          <devices><entry name="007900000000001"/><entry name="007900000000002"/></devices>
+          <pre-rulebase>
+            <security>
+              <rules>
+                <entry name="allow-web">
+                  <from><member>untrust</member></from><to><member>dmz</member></to>
+                  <source><member>any</member></source><destination><member>web-servers</member></destination>
+                  <source-user><member>any</member></source-user>
+                  <application><member>ssl</member><member>web-browsing</member></application>
+                  <service><member>application-default</member></service>
+                  <action>allow</action><log-end>yes</log-end>
+                  <profile-setting><group><member>default</member></group></profile-setting>
+                </entry>
+                <!-- shadowed: fully covered by allow-web above, so it can never match -->
+                <entry name="allow-web-01-only">
+                  <from><member>untrust</member></from><to><member>dmz</member></to>
+                  <source><member>any</member></source><destination><member>web-srv-01</member></destination>
+                  <source-user><member>any</member></source-user>
+                  <application><member>ssl</member></application>
+                  <service><member>application-default</member></service>
+                  <action>allow</action>
+                </entry>
+                <entry name="allow-dns">
+                  <from><member>trust</member></from><to><member>dmz</member></to>
+                  <source><member>branch-lan</member></source><destination><member>dns-int-01</member></destination>
+                  <source-user><member>any</member></source-user>
+                  <application><member>dns</member></application>
+                  <service><member>application-default</member></service>
+                  <action>allow</action>
+                </entry>
+                <!-- overly permissive any/any rule left over from an incident -->
+                <entry name="TEMP-any-any">
+                  <from><member>any</member></from><to><member>any</member></to>
+                  <source><member>any</member></source><destination><member>any</member></destination>
+                  <source-user><member>any</member></source-user>
+                  <application><member>any</member></application>
+                  <service><member>any</member></service>
+                  <action>allow</action>
+                  <description>temp for INC0012345 - remove after</description>
+                </entry>
+                <entry name="block-quarantine">
+                  <from><member>any</member></from><to><member>any</member></to>
+                  <source><member>dag-quarantine</member></source><destination><member>any</member></destination>
+                  <source-user><member>any</member></source-user>
+                  <application><member>any</member></application>
+                  <service><member>any</member></service>
+                  <action>deny</action>
+                </entry>
+                <!-- zero hits for 400+ days -->
+                <entry name="allow-partner-8443">
+                  <from><member>untrust</member></from><to><member>dmz</member></to>
+                  <source><member>partner-net</member></source><destination><member>web-srv-02</member></destination>
+                  <source-user><member>any</member></source-user>
+                  <application><member>any</member></application>
+                  <service><member>tcp-8443</member></service>
+                  <action>allow</action>
+                </entry>
+              </rules>
+            </security>
+            <nat>
+              <rules>
+                <entry name="dnat-web">
+                  <from><member>untrust</member></from><to><member>untrust</member></to>
+                  <source><member>any</member></source><destination><member>any</member></destination>
+                  <service>any</service>
+                  <destination-translation><translated-address>web-srv-01</translated-address></destination-translation>
+                </entry>
+              </rules>
+            </nat>
+          </pre-rulebase>
+          <post-rulebase><security><rules/></security></post-rulebase>
+        </entry>
+        <entry name="DG-BRANCH">
+          <devices><entry name="007900000000101"/></devices>
+          <pre-rulebase>
+            <security>
+              <rules>
+                <entry name="branch-to-dc-dns">
+                  <from><member>trust</member></from><to><member>vpn</member></to>
+                  <source><member>branch-lan</member></source><destination><member>dns-int-01</member></destination>
+                  <source-user><member>any</member></source-user>
+                  <application><member>dns</member></application>
+                  <service><member>application-default</member></service>
+                  <action>allow</action>
+                </entry>
+              </rules>
+            </security>
+          </pre-rulebase>
+        </entry>
+      </device-group>
+      <template>
+        <entry name="TPL-DC-NET">
+          <config>
+            <devices>
+              <entry name="localhost.localdomain">
+                <vsys>
+                  <entry name="vsys1">
+                    <zone>
+                      <entry name="trust"/><entry name="untrust"/><entry name="dmz"/><entry name="vpn"/>
+                    </zone>
+                  </entry>
+                </vsys>
+              </entry>
+            </devices>
+          </config>
+        </entry>
+      </template>
+      <template-stack>
+        <entry name="TS-DC"><templates><member>TPL-DC-NET</member></templates>
+          <devices><entry name="007900000000001"/><entry name="007900000000002"/></devices>
+        </entry>
+      </template-stack>
+    </entry>
+  </devices>
+</config>

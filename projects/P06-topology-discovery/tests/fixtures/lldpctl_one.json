@@ -1,0 +1,4 @@
+{"lldp": {"interface": {"eth1": {"via": "LLDP", "rid": "1", "age": "0 day, 00:01:10",
+  "chassis": {"sw-b": {"id": {"type": "mac", "value": "02:42:ac:11:00:03"}, "descr": "Alpine Linux v3.20 Linux 6.6",
+    "mgmt-ip": ["10.99.1.3", "fe80::42:acff:fe11:3"], "capability": [{"type": "Bridge", "enabled": false}]}},
+  "port": {"id": {"type": "mac", "value": "02:42:0a:63:01:03"}, "descr": "eth1", "ttl": "120"}}}}}

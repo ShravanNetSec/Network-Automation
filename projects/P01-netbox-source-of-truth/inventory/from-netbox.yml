@@ -1,0 +1,63 @@
+all:
+  hosts:
+    leaf1:
+      ansible_host: 172.20.20.11
+    leaf2:
+      ansible_host: 172.20.20.12
+    pa-lab-01:
+      ansible_host: 192.0.2.10
+    r1:
+      ansible_host: 172.20.20.21
+    r2:
+      ansible_host: 172.20.20.22
+    spine1:
+      ansible_host: 172.20.20.10
+  children:
+    platform_eos:
+      hosts:
+        leaf1: null
+        leaf2: null
+      vars:
+        ansible_network_os: arista.eos.eos
+        ansible_connection: ansible.netcommon.network_cli
+    platform_frr:
+      hosts:
+        r1: null
+        r2: null
+      vars:
+        ansible_connection: ansible.builtin.ssh
+    platform_panos:
+      hosts:
+        pa-lab-01: null
+      vars:
+        ansible_connection: ansible.builtin.local
+    platform_srlinux:
+      hosts:
+        spine1: null
+      vars:
+        ansible_connection: ansible.builtin.ssh
+    role_firewall:
+      hosts:
+        pa-lab-01: null
+    role_leaf:
+      hosts:
+        leaf1: null
+        leaf2: null
+    role_router:
+      hosts:
+        r1: null
+        r2: null
+    role_spine:
+      hosts:
+        spine1: null
+    site_lab_dc1:
+      hosts:
+        leaf1: null
+        leaf2: null
+        pa-lab-01: null
+        r1: null
+        r2: null
+        spine1: null
+    tag_canary:
+      hosts:
+        leaf1: null

@@ -1,0 +1,7 @@
+---
+# Reuses precheck_commands by default. Override if you need different post-change checks.
+postcheck_commands: "{{ precheck_commands | default([]) }}"
+# Lines matching these regexes are ignored when comparing pre vs post output (timers, counters).
+postcheck_ignore_regex:
+  - '\d+:\d+:\d+' # uptimes / timers
+  - '\d+[wdhms]\d*[dhms]?' # 1w2d, 3d04h

@@ -1,0 +1,20 @@
+---
+# Restore the backup taken by the backup role. Called from `rescue:`.
+- name: Rollback | a verified backup must exist
+  ansible.builtin.stat:
+    path: "{{ backup_file | default('/nonexistent', true) }}"
+    checksum_algorithm: sha256
+  register: rollback_stat
+  delegate_to: localhost
+
+- name: Rollback | verify checksum side-car
+  ansible.builtin.assert:
+    that:
+      - backup_file | default('') | length > 0
+      - rollback_stat.stat.exists
+      - rollback_stat.stat.checksum == lookup('ansible.builtin.file', backup_file ~ '.sha256') | trim
+    fail_msg: "No verified backup for {{ inventory_hostname }} - MANUAL RECOVERY REQUIRED"
+    quiet: true
+
+- name: Rollback | restore configuration
+  ansible.builtin.include_tasks: "{{ rollback_platform }}.yml"

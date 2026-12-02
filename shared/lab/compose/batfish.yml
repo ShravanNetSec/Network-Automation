@@ -1,0 +1,18 @@
+# Batfish network-config analysis service (used from P13/P15 onwards).
+#   docker compose -f shared/lab/compose/batfish.yml up -d
+# pybatfish connects to 127.0.0.1:9996 (and 9997 for the legacy API).
+# Batfish only publishes a moving `latest` tag, so this pins the digest that was
+# current on 2026-08-27. Bump it deliberately.
+name: netauto-batfish
+
+services:
+  batfish:
+    image: batfish/batfish:latest@sha256:7909378197c5a3974f2e8180af58cef0ca17b74d1cd9ba39f2d1fddb64737e55
+    ports:
+      - "127.0.0.1:9996:9996"
+      - "127.0.0.1:9997:9997"
+    volumes: [batfish-data:/data]
+    restart: unless-stopped
+
+volumes:
+  batfish-data:

@@ -1,0 +1,19 @@
+# {{ p.id }} - project-level targets. Dry-run is always the default.
+PY ?= python
+
+.PHONY: lab check apply test rollback
+
+lab:       ## bring up this project's lab or mocks
+	@echo "🚧 see lab/README.md"
+
+check:     ## dry-run: show what would change
+	@echo "🚧 implement dry-run"
+
+apply:     ## apply changes (requires explicit intent)
+	@echo "🚧 implement apply (must call the dry-run plan first)"
+
+test:      ## offline tests
+	$(PY) -m pytest tests
+
+rollback:  ## restore the latest verified backup
+	@echo "🚧 implement rollback"

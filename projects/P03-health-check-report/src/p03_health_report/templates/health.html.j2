@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ title }}</title>
+<style>
+  :root { --fg:#1b1f24; --bg:#fff; --muted:#5b6470; --line:#d0d7de;
+          --ok:#c6efce; --warn:#ffeb9c; --crit:#ffc7ce; --unk:#d9d9d9; }
+  @media (prefers-color-scheme: dark) {
+    :root { --fg:#e6edf3; --bg:#0d1117; --muted:#8d96a0; --line:#30363d;
+            --ok:#1f4d2b; --warn:#5c4a00; --crit:#6b1d22; --unk:#30363d; } }
+  body { font: 14px/1.45 system-ui, sans-serif; color: var(--fg); background: var(--bg);
+         margin: 2rem auto; max-width: 1400px; padding: 0 16px; }
+  .cards { display: flex; gap: 12px; flex-wrap: wrap; margin: 1rem 0 1.5rem; }
+  .card { border: 1px solid var(--line); border-radius: 8px; padding: 10px 16px; min-width: 110px; }
+  .card b { display: block; font-size: 24px; }
+  .wrap { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; }
+  th, td { border-bottom: 1px solid var(--line); padding: 6px 8px; text-align: left; vertical-align: top; white-space: nowrap; }
+  .OK { background: var(--ok); } .WARN { background: var(--warn); }
+  .CRIT { background: var(--crit); } .UNKNOWN { background: var(--unk); }
+  .muted { color: var(--muted); }
+</style>
+</head>
+<body>
+<h1>{{ title }}</h1>
+<p class="muted">Generated {{ now_utc() }} · status = worst check per device · thresholds in data/thresholds.yml</p>
+<div class="cards">
+{% for k, v in summary.items() %}  <div class="card {{ k }}">{{ k }}<b>{{ v }}</b></div>
+{% endfor %}
+</div>
+<div class="wrap">
+<table>
+  <thead><tr><th>device</th><th>status</th><th>model</th><th>version</th><th>uptime</th>
+  {% for c in columns %}<th>{{ c }}</th>{% endfor %}</tr></thead>
+  <tbody>
+  {% for r in rows %}
+    <tr>
+      <td><strong>{{ r.device }}</strong></td><td class="{{ r.status }}">{{ r.status }}</td>
+      <td>{{ r.model }}</td><td>{{ r.version }}</td><td>{{ r.uptime }}</td>
+      {% for c in columns %}{% set v = r[c] %}<td class="{{ v.split(':')[0] if v else '' }}">{{ v }}</td>{% endfor %}
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+</body>
+</html>

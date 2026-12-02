@@ -1,0 +1,28 @@
+# Internet edge with a real PA-VM firewall, managed through the Panorama API mock.
+# Practice: the firewall track (security policy as code, NAT, objects, commit/rollback).
+#
+#   inet1 --- isp (IOS-XE) --- [eth1 untrust] fw1 (PA-VM) [eth3 dmz] --- web1
+#                                         [eth2 trust]
+#                                              |
+#                                         core (Catalyst) --- pc1, pc2
+#
+#   pano (Panorama mock) sits on the management network only: http://<mgmt-ip>:8000
+name: security-edge
+description: PA-VM firewall + IOS-XE ISP + Catalyst core + DMZ, Panorama mock.
+mgmt_subnet: 172.30.2.0/24
+nodes:
+  fw1: {device: paloalto-pavm}
+  pano: {device: paloalto-panorama-mock}
+  isp: {device: cisco-iol-router}
+  core: {device: cisco-iol-l2}
+  inet1: {device: linux-host, ip: 198.51.100.10/24, gateway: 198.51.100.1}
+  web1: {device: linux-host, ip: 192.168.50.10/24, gateway: 192.168.50.1}
+  pc1: {device: linux-host, ip: 10.20.10.11/24, gateway: 10.20.10.1}
+  pc2: {device: linux-host, ip: 10.20.10.12/24, gateway: 10.20.10.1}
+links:
+  - [isp:eth1, fw1:eth1]
+  - [fw1:eth2, core:eth1]
+  - [fw1:eth3, web1:eth1]
+  - [isp:eth2, inet1:eth1]
+  - [core:eth2, pc1:eth1]
+  - [core:eth3, pc2:eth1]

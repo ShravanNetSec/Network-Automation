@@ -1,0 +1,14 @@
+---
+- name: Backup | run show command on device
+  ansible.netcommon.cli_command:
+    command: "{{ backup_cli_command }}"
+  register: backup_cli_out
+  check_mode: false # read-only, so it must also run during --check
+
+- name: Backup | save config to control node
+  ansible.builtin.copy:
+    content: "{{ backup_cli_out.stdout }}\n"
+    dest: "{{ backup_file }}"
+    mode: "0640"
+  delegate_to: localhost
+  check_mode: false

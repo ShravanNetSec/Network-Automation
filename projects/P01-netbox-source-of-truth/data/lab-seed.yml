@@ -1,0 +1,100 @@
+# Intent for the lab: what NetBox SHOULD contain. P01 makes NetBox match this file.
+# Matches shared/lab/containerlab/*.clab.yml and the mock firewalls in shared/lab/compose/mocks.yml.
+# Order inside each list does not matter; P01 applies objects in dependency order.
+# Colours are QUOTED: an all-digit colour like 795548 would otherwise load as an integer.
+managed_tag: netauto-managed
+
+tags:
+  - {name: netauto-managed, slug: netauto-managed, color: "2196f3"}
+  - {name: canary, slug: canary, color: "ff9800"}
+
+sites:
+  - {name: LAB-DC1, slug: lab-dc1, status: active, description: containerlab + mock lab}
+
+manufacturers:
+  - {name: Arista, slug: arista}
+  - {name: Nokia, slug: nokia}
+  - {name: FRRouting, slug: frrouting}
+  - {name: Palo Alto Networks, slug: palo-alto-networks}
+
+device_roles:
+  - {name: Spine, slug: spine, color: "3f51b5"}
+  - {name: Leaf, slug: leaf, color: "009688"}
+  - {name: Router, slug: router, color: "795548"}
+  - {name: Firewall, slug: firewall, color: "f44336"}
+
+platforms:
+  - {name: Arista EOS, slug: eos, manufacturer: arista}
+  - {name: Nokia SR Linux, slug: srlinux, manufacturer: nokia}
+  - {name: FRR, slug: frr, manufacturer: frrouting}
+  - {name: PAN-OS, slug: panos, manufacturer: palo-alto-networks}
+
+device_types:
+  - {model: cEOS-lab, slug: ceos-lab, manufacturer: arista}
+  - {model: SR Linux ixrd2l, slug: srlinux-ixrd2l, manufacturer: nokia}
+  - {model: FRR container, slug: frr-container, manufacturer: frrouting}
+  - {model: PA-VM, slug: pa-vm, manufacturer: palo-alto-networks}
+
+vlans:
+  - {vid: 10, name: users, site: lab-dc1}
+  - {vid: 20, name: voice, site: lab-dc1}
+  - {vid: 99, name: quarantine, site: lab-dc1}
+
+prefixes:
+  - {prefix: 172.20.20.0/24, site: lab-dc1, description: containerlab management}
+  - {prefix: 10.0.12.0/30, site: lab-dc1, description: r1-r2 p2p}
+  - {prefix: 10.10.10.0/24, site: lab-dc1, description: dmz web servers}
+  - {prefix: 192.0.2.0/24, site: lab-dc1, description: mock firewall management (TEST-NET-1)}
+
+devices:
+  - name: spine1
+    role: spine
+    device_type: srlinux-ixrd2l
+    platform: srlinux
+    site: lab-dc1
+    interfaces:
+      - {name: mgmt0, type: virtual, mgmt_only: true, ip: 172.20.20.10/24, primary: true}
+      - {name: ethernet-1/1, type: 10gbase-x-sfpp, description: to leaf1}
+      - {name: ethernet-1/2, type: 10gbase-x-sfpp, description: to leaf2}
+  - name: leaf1
+    role: leaf
+    device_type: ceos-lab
+    platform: eos
+    site: lab-dc1
+    tags: [canary]
+    interfaces:
+      - {name: Management0, type: virtual, mgmt_only: true, ip: 172.20.20.11/24, primary: true}
+      - {name: Ethernet1, type: 10gbase-x-sfpp, description: to spine1}
+      - {name: Ethernet2, type: 1000base-t, description: client1}
+  - name: leaf2
+    role: leaf
+    device_type: ceos-lab
+    platform: eos
+    site: lab-dc1
+    interfaces:
+      - {name: Management0, type: virtual, mgmt_only: true, ip: 172.20.20.12/24, primary: true}
+      - {name: Ethernet1, type: 10gbase-x-sfpp, description: to spine1}
+      - {name: Ethernet2, type: 1000base-t, description: client2}
+  - name: r1
+    role: router
+    device_type: frr-container
+    platform: frr
+    site: lab-dc1
+    interfaces:
+      - {name: eth0, type: virtual, mgmt_only: true, ip: 172.20.20.21/24, primary: true}
+      - {name: eth1, type: virtual, description: to r2, ip: 10.0.12.1/30}
+  - name: r2
+    role: router
+    device_type: frr-container
+    platform: frr
+    site: lab-dc1
+    interfaces:
+      - {name: eth0, type: virtual, mgmt_only: true, ip: 172.20.20.22/24, primary: true}
+      - {name: eth1, type: virtual, description: to r1, ip: 10.0.12.2/30}
+  - name: pa-lab-01
+    role: firewall
+    device_type: pa-vm
+    platform: panos
+    site: lab-dc1
+    interfaces:
+      - {name: management, type: virtual, mgmt_only: true, ip: 192.0.2.10/24, primary: true}

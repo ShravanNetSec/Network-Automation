@@ -1,0 +1,19 @@
+# systemd unit: run one backup. Pair with netauto-backup.timer.
+# Install: copy both files to /etc/systemd/system/, then
+#   systemctl daemon-reload && systemctl enable --now netauto-backup.timer
+[Unit]
+Description=netauto P02 configuration backup
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=netauto
+WorkingDirectory=/opt/netauto-library/projects/P02-config-backup-to-git
+# Credentials come from a root-owned env file (chmod 600) or a vault agent, never this unit.
+EnvironmentFile=/etc/netauto/backup.env
+ExecStart=/opt/netauto-library/.venv/bin/python -m p02_config_backup --log-json run \
+  --inventory inventory/prod.yml --repo /var/lib/netauto/backups --workers 10 \
+  --report /var/lib/netauto/reports --alert
+# exit 2 = changes committed: that's a success for systemd
+SuccessExitStatus=2

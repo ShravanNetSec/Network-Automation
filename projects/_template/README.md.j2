@@ -1,0 +1,136 @@
+# {{ p.id }} · {{ p.title }}
+
+{{ level_icon }} **{{ p.level | capitalize }}** · Tier {{ p.tier }}: {{ tier_name }} · ⏱️ Estimated learning time: 🚧 TBD
+**Tools:** {{ p.tools | join(', ') }} · **Platforms:** 🚧 TBD
+
+> 🚧 **Work in progress.** This README was scaffolded by `tools/new_project.py`.
+> Every section marked 🚧 still has to be written. The project is not ✅ until the
+> quality bar in PROGRESS.md is met.
+
+## 1. Validation status
+
+| Check | Result | Notes |
+|-------|--------|-------|
+| Unit tests (offline, mocks/fixtures) | 🚧 | |
+| Lint (ruff/black/mypy, ansible-lint, yamllint) | 🚧 | |
+| Lab run (containerlab / mock API) | 🚧 | |
+| Real platform | 🧪 | Written for, but **not executed against**, the real platform. See section 12. |
+
+Legend: ✅ tested in this environment · 🧪 written for the real platform, not executed · ➖ not applicable
+
+## 2. Problem statement
+🚧
+
+## 3. Business value
+🚧 *(time saved, risk reduced, KPIs)*
+
+## 4. Learning objectives
+🚧
+
+## 5. Prerequisites
+🚧 *(knowledge, software, lab, free lab sources)*
+
+## 6. Architecture
+
+```mermaid
+flowchart LR
+    op([Operator / CI]):::ext --> tool[{{ p.id }} tool]:::ro
+    sot[(Source of truth)]:::ext --> tool
+    tool -->|read| dev[Device / API]:::ext
+    tool -->|change, apply only| dev
+    tool --> rpt[Report / notification]:::ro
+    classDef ro fill:#d1f0d8,stroke:#1a7f37,color:#0b3d1a
+    classDef change fill:#ffe2c2,stroke:#bc4c00,color:#4a1d00
+    classDef destructive fill:#ffd6d6,stroke:#cf222e,color:#4a0a0a
+    classDef ext fill:#d6e6ff,stroke:#0969da,color:#0a2a5c
+```
+
+## 7. Workflow
+
+```mermaid
+flowchart TD
+    start([Start]) --> load[Load intent + inventory]:::ro
+    load --> pre{Pre-checks pass?}:::ro
+    pre -- no --> stop([Abort, nothing changed]):::ro
+    pre -- yes --> plan[Compute plan / diff]:::ro
+    plan --> mode{--apply?}
+    mode -- no --> report([Dry-run report]):::ro
+    mode -- yes --> appr{Destructive?}
+    appr -- yes --> gate{Approved?}:::destructive
+    gate -- no --> stop
+    gate -- yes --> backup
+    appr -- no --> backup[Backup config]:::change
+    backup --> change[Apply change]:::change
+    change --> post{Post-checks pass?}
+    post -- yes --> done([Done + notify]):::ro
+    post -- no --> rb[Rollback from backup]:::destructive
+    rb --> fail([Failed, rolled back, notify]):::destructive
+    classDef ro fill:#d1f0d8,stroke:#1a7f37,color:#0b3d1a
+    classDef change fill:#ffe2c2,stroke:#bc4c00,color:#4a1d00
+    classDef destructive fill:#ffd6d6,stroke:#cf222e,color:#4a0a0a
+```
+
+## 8. Sequence
+
+```mermaid
+sequenceDiagram
+    actor Op as Operator
+    participant T as {{ p.id }} tool
+    participant S as Source of truth
+    participant D as Device / API
+    participant N as Notification
+    Op->>T: run (dry-run by default)
+    T->>S: read intent
+    T->>D: read current state
+    T-->>Op: plan / diff
+    Op->>T: --apply
+    T->>D: backup, change, verify
+    T->>N: result
+```
+
+## 9. State / decision diagram
+🚧 *(where relevant, otherwise state "not applicable" and why)*
+
+## 10. Lab topology
+🚧
+
+## 11. Code walkthrough
+🚧
+
+## 12. Step-by-step execution
+🚧 *(exact commands plus sample output for both dry-run and apply)*
+
+## 13. Testing
+🚧
+
+## 14. Safety controls
+🚧 *(backup, check mode, blast radius, approval gates, rollback)*
+
+## 15. Troubleshooting
+🚧 *(the 8-15 most common errors and their fixes)*
+
+## 16. Production deployment checklist
+🚧
+
+## 17. Advancements roadmap
+
+```mermaid
+flowchart LR
+    L1[Level 1: this project]:::ro --> L2[Level 2: Enhance]:::change --> L3[Level 3: Scale]:::change --> L4[Level 4: Intelligent]:::ext
+    classDef ro fill:#d1f0d8,stroke:#1a7f37,color:#0b3d1a
+    classDef change fill:#ffe2c2,stroke:#bc4c00,color:#4a1d00
+    classDef ext fill:#d6e6ff,stroke:#0969da,color:#0a2a5c
+```
+
+- **Level 2 (Enhance):** 🚧
+- **Level 3 (Scale):** 🚧
+- **Level 4 (Intelligent):** 🚧
+
+## 18. Related projects
+🚧
+
+## 19. Interview & real-world Q&A
+🚧
+
+## 20. References
+🚧 *(official vendor/collection docs and RFCs only)*

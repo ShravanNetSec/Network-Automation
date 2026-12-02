@@ -1,0 +1,6 @@
+---
+# P01 lab inventory. Lab/mock addresses only; credentials come from env vars.
+defaults:
+  username_env: LAB_USER
+  password_env: LAB_PASSWORD
+devices: []

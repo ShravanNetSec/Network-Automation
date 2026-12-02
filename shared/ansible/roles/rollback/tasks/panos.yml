@@ -1,0 +1,21 @@
+---
+# PAN-OS: import the backup as a named config, load it into candidate, commit.
+- name: Rollback | import backup to firewall
+  paloaltonetworks.panos.panos_import:
+    provider: "{{ provider }}"
+    category: configuration
+    file: "{{ backup_file }}"
+  register: rollback_import
+  delegate_to: localhost
+
+- name: Rollback | load imported config into candidate
+  paloaltonetworks.panos.panos_loadcfg:
+    provider: "{{ provider }}"
+    file: "{{ rollback_import.filename }}"
+  delegate_to: localhost
+
+- name: Rollback | commit
+  paloaltonetworks.panos.panos_commit_firewall:
+    provider: "{{ provider }}"
+    description: "netauto rollback {{ backup_file | basename }}"
+  delegate_to: localhost

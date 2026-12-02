@@ -1,0 +1,22 @@
+<config version="11.1.0">
+  <mgt-config>
+    <users>
+      <entry name="admin"><phash>FAKE-PHASH-0301</phash><permissions><role-based><superuser>yes</superuser></role-based></permissions></entry>
+      <entry name="svc-automation"><phash>FAKE-PHASH-0302</phash></entry>
+    </users>
+  </mgt-config>
+  <shared>
+    <server-profile>
+      <radius><entry name="ISE"><server><entry name="ise1"><ip-address>10.20.0.50</ip-address><secret>FAKE-RADIUS-0303</secret></entry></server></entry></radius>
+      <ldap><entry name="AD"><bind-password>FAKE-BIND-0304</bind-password></entry></ldap>
+    </server-profile>
+  </shared>
+  <devices>
+    <entry name="localhost.localdomain">
+      <network>
+        <ike><gateway><entry name="aws-tgw"><authentication><pre-shared-key><key>FAKE-PSK-0305</key></pre-shared-key></authentication></entry></gateway></ike>
+      </network>
+      <vsys><entry name="vsys1"><address><entry name="web-srv-01"><ip-netmask>10.10.10.11/32</ip-netmask></entry></address></entry></vsys>
+    </entry>
+  </devices>
+</config>

@@ -1,0 +1,73 @@
+---
+# The safe-change skeleton every change playbook in the library follows.
+#
+#   Dry run (default):  ansible-playbook playbooks/safe_change_example.yml --limit eos
+#   Apply:              ansible-playbook playbooks/safe_change_example.yml --limit eos -e apply=true
+#
+# Even with -e apply=true the change task only runs for real when `apply` is true.
+# Without it, the task runs in check mode and shows the diff.
+- name: Safe change example - add a VLAN with backup, checks and rollback
+  hosts: eos
+  gather_facts: false
+  serial: "{{ batch_size | default(1) }}" # canary-first: one host at a time by default
+  max_fail_percentage: 0 # any failure stops the remaining batches
+  vars:
+    apply: false
+    change_id: CHG-LAB-0001
+    precheck_commands:
+      - name: version
+        command: show version
+        must_match: ["EOS"]
+      - name: vlans
+        command: show vlan brief
+        compare: false
+  tasks:
+    - name: Change block
+      block:
+        - name: Prechecks
+          ansible.builtin.include_role:
+            name: precheck
+
+        - name: Backup
+          ansible.builtin.include_role:
+            name: backup
+
+        - name: Change | ensure VLAN 100 exists
+          arista.eos.eos_vlans:
+            config:
+              - vlan_id: 100
+                name: netauto-demo
+            state: merged
+          check_mode: "{{ not (apply | bool) }}"
+          register: change_result
+
+        - name: Postchecks
+          ansible.builtin.include_role:
+            name: postcheck
+          when: apply | bool
+
+        - name: Notify success
+          ansible.builtin.include_role:
+            name: notify
+          vars:
+            notify_status: "{{ 'success' if apply | bool else 'info' }}"
+            notify_message: "VLAN 100 {{ 'applied' if apply | bool else 'dry-run' }} (changed={{ change_result.changed }})"
+
+      rescue:
+        - name: Rollback
+          ansible.builtin.include_role:
+            name: rollback
+          when: apply | bool and backup_file is defined
+
+        - name: Notify failure
+          ansible.builtin.include_role:
+            name: notify
+          vars:
+            notify_status: failure
+            notify_message: >-
+              Change failed on {{ inventory_hostname }} and was rolled back:
+              {{ ansible_failed_result.msg | default('see logs') }}
+
+        - name: Fail the host after rollback
+          ansible.builtin.fail:
+            msg: "Change failed and was rolled back on {{ inventory_hostname }}"

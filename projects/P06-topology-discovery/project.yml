@@ -1,0 +1,11 @@
+id: P06
+status: done
+validation:
+  - check: Unit tests (real CDP ntc-template, NAPALM/lldpd mappings, graph rules, crawl bounds), 95% coverage
+    result: tested
+  - check: Lint (ruff, black, mypy --strict); generated Mermaid validated
+    result: tested
+  - check: Live LLDP discovery (lldpd in three containers) - crawl, confirm, MISSING, self-neighbour
+    result: tested
+  - check: CDP/LLDP over SSH on real IOS/NX-OS/EOS; NAPALM LLDP on real devices
+    result: written

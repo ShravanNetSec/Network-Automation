@@ -1,0 +1,14 @@
+id: P01
+status: done
+validation:
+  - check: Unit tests (offline, MemoryBackend), 41 tests, 98% coverage
+    result: tested
+  - check: Lint (ruff, black, mypy --strict)
+    result: tested
+  - check: Live NetBox 4.1.7 lifecycle (apply, idempotent re-plan, export, rollback)
+    result: tested
+  - check: netbox.netbox.nb_inventory plugin (ansible-core 2.17.7 in a Linux container)
+    result: tested
+  - check: Production NetBox
+    result: n/a
+    notes: see the README section 16 checklist

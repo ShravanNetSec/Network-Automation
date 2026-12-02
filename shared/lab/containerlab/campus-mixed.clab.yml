@@ -1,0 +1,42 @@
+# Multi-vendor campus lab: Nokia SR Linux spine (free image) + 2 Arista cEOS leaves.
+# Used by the switching projects (P07-P11).
+#
+# cEOS is free but needs an arista.com account. Download cEOS-lab 4.33.x, then:
+#   docker import cEOS64-lab-4.33.1F.tar.xz ceos:4.33.1F
+# If you don't have cEOS, use core-frr.clab.yml, or change the leaf kind to nokia_srlinux.
+#
+#   sudo containerlab deploy -t shared/lab/containerlab/campus-mixed.clab.yml
+name: campus
+
+mgmt:
+  network: clab-mgmt
+  ipv4-subnet: 172.20.20.0/24
+
+topology:
+  nodes:
+    spine1:
+      kind: nokia_srlinux
+      image: ghcr.io/nokia/srlinux:24.10.1
+      type: ixrd2l
+      mgmt-ipv4: 172.20.20.10
+    leaf1:
+      kind: arista_ceos
+      image: ceos:4.33.1F
+      mgmt-ipv4: 172.20.20.11
+    leaf2:
+      kind: arista_ceos
+      image: ceos:4.33.1F
+      mgmt-ipv4: 172.20.20.12
+    client1:
+      kind: linux
+      image: ghcr.io/hellt/network-multitool:latest
+      mgmt-ipv4: 172.20.20.41
+    client2:
+      kind: linux
+      image: ghcr.io/hellt/network-multitool:latest
+      mgmt-ipv4: 172.20.20.42
+  links:
+    - endpoints: ["spine1:e1-1", "leaf1:eth1"]
+    - endpoints: ["spine1:e1-2", "leaf2:eth1"]
+    - endpoints: ["leaf1:eth2", "client1:eth1"]
+    - endpoints: ["leaf2:eth2", "client2:eth1"]

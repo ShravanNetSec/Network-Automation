@@ -1,0 +1,13 @@
+# P02 lab inventory. Same shape as P01's `inventory --format netauto` output, so in
+# practice you generate it from NetBox:
+#   python -m p01_netbox_sot inventory --format netauto --overrides ../P01-netbox-source-of-truth/inventory/lab-overrides.yml
+defaults:
+  username_env: LAB_USER
+  password_env: LAB_PASSWORD
+devices:
+  - {name: pa-lab-01, host: 127.0.0.1, port: 8443, platform: panos, role: firewall, site: lab-dc1,
+     data: {scheme: http}}          # the dockerized mock speaks plain HTTP on 8443
+  - {name: leaf1, host: 172.20.20.11, platform: eos, role: leaf, site: lab-dc1, tags: [canary]}
+  - {name: leaf2, host: 172.20.20.12, platform: eos, role: leaf, site: lab-dc1}
+  - {name: r1, host: 172.20.20.21, platform: frr, role: router, site: lab-dc1, data: {container: clab-core-r1}}
+  - {name: r2, host: 172.20.20.22, platform: frr, role: router, site: lab-dc1, data: {container: clab-core-r2}}

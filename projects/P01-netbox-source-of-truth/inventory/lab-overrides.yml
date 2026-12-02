@@ -1,0 +1,5 @@
+# Lab-only redirects applied by `inventory --overrides`. NetBox keeps the "real" address
+# (192.0.2.10); the generated inventory points tools at the local mock instead.
+pa-lab-01:
+  host: 127.0.0.1
+  port: 8443

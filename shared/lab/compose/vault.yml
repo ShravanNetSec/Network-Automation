@@ -1,0 +1,16 @@
+# HashiCorp Vault in DEV mode for the lab (P05 onwards).
+# Dev mode = in-memory, unsealed, KV v2 at secret/, a fixed root token. NEVER use it for real secrets.
+#   $env:VAULT_DEV_ROOT_TOKEN = "lab-root-$(Get-Random)"      # any lab-only value
+#   docker compose -f shared/lab/compose/vault.yml up -d
+#   python projects/P05-secrets-management/lab/bootstrap_vault.py
+name: netauto-vault
+
+services:
+  vault:
+    image: hashicorp/vault:1.18.2
+    command: ["server", "-dev", "-dev-listen-address=0.0.0.0:8200"]
+    environment:
+      VAULT_DEV_ROOT_TOKEN_ID: ${VAULT_DEV_ROOT_TOKEN:?set VAULT_DEV_ROOT_TOKEN (lab only)}
+    cap_add: [IPC_LOCK]
+    ports: ["127.0.0.1:8200:8200"]
+    restart: unless-stopped

@@ -1,0 +1,17 @@
+{
+  "DG-DC": {
+    "allow-web": {"hit_count": 1254301, "last_hit": 1763700000, "first_hit": 1700100000},
+    "allow-dns": {"hit_count": 98211, "last_hit": 1763700100, "first_hit": 1700100000},
+    "TEMP-any-any": {"hit_count": 37, "last_hit": 1763600000, "first_hit": 1740000000},
+    "block-quarantine": {"hit_count": 512, "last_hit": 1763500000, "first_hit": 1720000000},
+    "allow-partner-8443": {"hit_count": 0, "last_hit": 0, "first_hit": 0, "created": 1690000000}
+  },
+  "DG-BRANCH": {
+    "branch-to-dc-dns": {"hit_count": 4410, "last_hit": 1763700200, "first_hit": 1700100000}
+  },
+  "vsys1": {
+    "block-threat-edl": {"hit_count": 8812, "last_hit": 1763700300, "first_hit": 1700100000},
+    "allow-web": {"hit_count": 302114, "last_hit": 1763700300, "first_hit": 1700100000},
+    "allow-app": {"hit_count": 120433, "last_hit": 1763700300, "first_hit": 1700100000}
+  }
+}

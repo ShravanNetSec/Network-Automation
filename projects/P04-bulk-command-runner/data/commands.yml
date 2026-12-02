@@ -1,0 +1,15 @@
+# Command sets per platform. Every command is checked by the read-only guard when this
+# file loads; one unsafe line refuses the whole file before any device is contacted.
+platforms:
+  eos:
+    - {command: show version, parser: textfsm}
+    - {command: show interfaces status, parser: textfsm}
+    - {command: show ip bgp summary | json, parser: json}
+  ios:
+    - {command: show version, parser: textfsm}
+    - {command: show ip interface brief, parser: textfsm}
+    - {command: show running-config | section ^interface, parser: ttp, template: templates/ios_interfaces.ttp}
+  frr:
+    - {command: show ip bgp summary json, parser: json}   # FRR emits JSON natively
+    - {command: show interface brief, parser: raw}
+    - {command: show running-config, parser: raw}

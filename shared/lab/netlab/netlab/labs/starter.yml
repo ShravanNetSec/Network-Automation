@@ -1,0 +1,18 @@
+# Free images only: works before you download anything from a vendor.
+# Use it to prove the platform end to end (netlab deploy starter).
+#
+#   h1 --- sw1 (SR Linux) --- r1 (FRR) ==== r2 (FRR) --- h2
+name: starter
+description: Free images only (FRR, SR Linux, hosts). Proves the platform works.
+mgmt_subnet: 172.30.0.0/24
+nodes:
+  r1: {device: frr}
+  r2: {device: frr}
+  sw1: {device: nokia-srlinux}
+  h1: {device: linux-host, ip: 10.0.1.10/24, gateway: 10.0.1.1}
+  h2: {device: linux-host, ip: 10.0.2.10/24, gateway: 10.0.2.1}
+links:
+  - [r1:eth1, r2:eth1]
+  - [r1:eth2, sw1:eth1]
+  - [sw1:eth2, h1:eth1]
+  - [r2:eth2, h2:eth1]

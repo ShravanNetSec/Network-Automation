@@ -1,0 +1,24 @@
+---
+# Dynamic Ansible inventory straight from NetBox, using the official plugin.
+#   export NETBOX_API=http://127.0.0.1:8080  NETBOX_TOKEN=<token>
+#   ansible-galaxy collection install -r requirements.yml
+#   ansible-inventory -i inventory/netbox_inventory.yml --graph
+# The token is read from the NETBOX_TOKEN environment variable, never from this file.
+plugin: netbox.netbox.nb_inventory
+validate_certs: true
+config_context: false
+interfaces: false
+flatten_custom_fields: true
+group_by:
+  - sites
+  - device_roles
+  - platforms
+  - tags
+device_query_filters:
+  - has_primary_ip: "true"
+  - tag: netauto-managed
+compose:
+  ansible_host: primary_ip4.split('/')[0] if primary_ip4 is defined and primary_ip4 else ''
+keyed_groups:
+  - key: platforms
+    prefix: os

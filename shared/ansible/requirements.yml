@@ -1,0 +1,24 @@
+---
+# Pinned Ansible collections used across the library.
+# Install: ansible-galaxy collection install -r shared/ansible/requirements.yml -p shared/ansible/collections
+collections:
+  - name: ansible.netcommon
+    version: "7.1.0"
+  - name: ansible.utils
+    version: "5.1.2"
+  - name: cisco.ios
+    version: "9.0.3"
+  - name: cisco.nxos
+    version: "9.2.1"
+  - name: cisco.asa
+    version: "6.0.0"
+  - name: arista.eos
+    version: "10.0.1"
+  - name: junipernetworks.junos
+    version: "9.1.0"
+  - name: paloaltonetworks.panos
+    version: "2.21.3"
+  - name: fortinet.fortios
+    version: "2.3.8"
+  - name: community.general
+    version: "10.1.0"

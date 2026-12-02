@@ -1,0 +1,35 @@
+---
+# Re-run the state commands after the change and fail if anything marked compare: true
+# changed. Failing here sends the play into `rescue`, which runs the rollback role.
+- name: Postcheck | run state commands
+  ansible.netcommon.cli_command:
+    command: "{{ item.command }}"
+  loop: "{{ postcheck_commands }}"
+  loop_control:
+    label: "{{ item.name }}"
+  register: postcheck_out
+  check_mode: false
+  changed_when: false
+
+- name: Postcheck | assert required patterns still present
+  ansible.builtin.assert:
+    that:
+      - item.0.stdout is ansible.builtin.regex(item.1)
+    fail_msg: "{{ item.0.item.name }}: expected /{{ item.1 }}/ missing after change"
+    quiet: true
+  loop: "{{ postcheck_out.results | ansible.builtin.subelements('item.must_match', skip_missing=True) }}"
+  loop_control:
+    label: "{{ item.0.item.name }}"
+
+- name: Postcheck | compare state with precheck
+  vars:
+    pre_norm: "{{ precheck_state[item.item.name] | default('') | regex_replace(postcheck_ignore_regex | join('|'), '<x>') }}"
+    post_norm: "{{ item.stdout | regex_replace(postcheck_ignore_regex | join('|'), '<x>') }}"
+  ansible.builtin.assert:
+    that:
+      - pre_norm == post_norm
+    fail_msg: "{{ item.item.name }}: state changed after the change (see diff in the logs)"
+    quiet: true
+  loop: "{{ postcheck_out.results | selectattr('item.compare', 'defined') | selectattr('item.compare') | list }}"
+  loop_control:
+    label: "{{ item.item.name }}"

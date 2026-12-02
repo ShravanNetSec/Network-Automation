@@ -1,0 +1,99 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint-test:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.11", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+      - run: python -m pip install -e ".[dev,docs]"
+      - run: python -m tools.tasks lint
+      - run: python -m tools.tasks test
+
+  secrets:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: gitleaks
+        run: |
+          curl -sSfL https://github.com/gitleaks/gitleaks/releases/download/v8.21.2/gitleaks_8.21.2_linux_x64.tar.gz \
+            | tar -xz gitleaks
+          ./gitleaks detect --source . --redact --verbose
+      - name: detect-secrets
+        run: |
+          pip install detect-secrets==1.5.0
+          git ls-files -z | xargs -0 detect-secrets-hook --baseline .secrets.baseline
+
+  ansible-lint:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install ansible-core==2.17.7 ansible-lint==24.10.0
+      - name: install pinned collections
+        working-directory: shared/ansible
+        run: ansible-galaxy collection install -r requirements.yml -p collections
+      - name: ansible-lint
+        working-directory: shared/ansible
+        run: ansible-lint --offline -c ../../.ansible-lint playbooks/ roles/* inventory/
+      - name: syntax-check example playbook
+        working-directory: shared/ansible
+        run: ansible-playbook --syntax-check playbooks/safe_change_example.yml
+
+  docs-mermaid:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: python -m pip install -e ".[docs]"
+      - run: python -m tools.check_mermaid --mmdc
+      - run: python -m tools.tasks docs
+
+  lab-config:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: validate compose files
+        env:
+          GRAFANA_ADMIN_PASSWORD: ci-only
+        run: |
+          cp shared/lab/compose/netbox.env.example shared/lab/compose/netbox.env
+          for f in shared/lab/compose/*.yml; do
+            case "$f" in *prometheus.yml) continue;; esac
+            docker compose -f "$f" config -q
+          done
+      - name: build and smoke-test the mock image
+        run: |
+          docker build -f shared/lab/mocks/Dockerfile -t netauto-mocks:ci .
+          docker run -d --name m -p 127.0.0.1:18000:8000 netauto-mocks:ci panos --host 0.0.0.0 --port 8000
+          for i in $(seq 1 20); do curl -fsS http://127.0.0.1:18000/_mock/health && break; sleep 1; done
+          curl -fsS http://127.0.0.1:18000/_mock/health

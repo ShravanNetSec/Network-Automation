@@ -1,0 +1,46 @@
+# Free, image-only routing lab: 2 FRR routers + 2 Linux hosts.
+# Used by routing projects (P12 BGP, P13 OSPF, P16 snapshots) and as the baseline CI lab.
+#   sudo containerlab deploy -t shared/lab/containerlab/core-frr.clab.yml
+#   sudo containerlab destroy -t shared/lab/containerlab/core-frr.clab.yml --cleanup
+# On Windows, run these commands inside WSL2 (Ubuntu) with Docker Desktop's WSL integration enabled.
+#
+#   h1 --- r1 ==== r2 --- h2
+#          (eBGP AS65001 <-> AS65002, OSPF area 0 on the r1-r2 link)
+name: core
+
+mgmt:
+  network: clab-mgmt
+  ipv4-subnet: 172.20.20.0/24
+
+topology:
+  defaults:
+    kind: linux
+  nodes:
+    r1:
+      image: quay.io/frrouting/frr:10.2.1
+      mgmt-ipv4: 172.20.20.21
+      binds:
+        - configs/frr/r1/daemons:/etc/frr/daemons
+        - configs/frr/r1/frr.conf:/etc/frr/frr.conf
+    r2:
+      image: quay.io/frrouting/frr:10.2.1
+      mgmt-ipv4: 172.20.20.22
+      binds:
+        - configs/frr/r2/daemons:/etc/frr/daemons
+        - configs/frr/r2/frr.conf:/etc/frr/frr.conf
+    h1:
+      image: ghcr.io/hellt/network-multitool:latest
+      mgmt-ipv4: 172.20.20.31
+      exec:
+        - ip addr add 10.1.1.10/24 dev eth1
+        - ip route replace default via 10.1.1.1
+    h2:
+      image: ghcr.io/hellt/network-multitool:latest
+      mgmt-ipv4: 172.20.20.32
+      exec:
+        - ip addr add 10.2.2.10/24 dev eth1
+        - ip route replace default via 10.2.2.1
+  links:
+    - endpoints: ["r1:eth1", "r2:eth1"]
+    - endpoints: ["r1:eth2", "h1:eth1"]
+    - endpoints: ["r2:eth2", "h2:eth1"]

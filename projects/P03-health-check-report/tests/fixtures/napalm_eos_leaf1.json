@@ -1,0 +1,26 @@
+{
+  "get_facts": {
+    "hostname": "leaf1", "fqdn": "leaf1.lab", "vendor": "Arista", "model": "cEOSLab",
+    "serial_number": "FAKESN0001", "os_version": "4.33.1F-39876543.4331F",
+    "uptime": 1123200.0, "interface_list": ["Ethernet1", "Ethernet2", "Ethernet3", "Management0"]
+  },
+  "get_environment": {
+    "fans": {"FanTray1": {"status": true}},
+    "temperature": {"TempSensor1": {"temperature": 41.0, "is_alert": false, "is_critical": false}},
+    "power": {"PowerSupply1": {"status": true, "capacity": 600.0, "output": 120.5}},
+    "cpu": {"0": {"%usage": 12.4}},
+    "memory": {"available_ram": 8061812, "used_ram": 3302104}
+  },
+  "get_interfaces": {
+    "Ethernet1": {"is_up": true, "is_enabled": true, "description": "to spine1", "last_flapped": -1.0, "speed": 10000.0, "mtu": 9214, "mac_address": "00:1c:73:00:00:01"},
+    "Ethernet2": {"is_up": true, "is_enabled": true, "description": "client1", "last_flapped": -1.0, "speed": 1000.0, "mtu": 1500, "mac_address": "00:1c:73:00:00:02"},
+    "Ethernet3": {"is_up": false, "is_enabled": true, "description": "spare - should be shut", "last_flapped": -1.0, "speed": 1000.0, "mtu": 1500, "mac_address": "00:1c:73:00:00:03"},
+    "Management0": {"is_up": true, "is_enabled": true, "description": "", "last_flapped": -1.0, "speed": 1000.0, "mtu": 1500, "mac_address": "00:1c:73:00:00:0a"}
+  },
+  "get_interfaces_counters": {
+    "Ethernet1": {"rx_errors": 0, "tx_errors": 0, "rx_discards": 0, "tx_discards": 0},
+    "Ethernet2": {"rx_errors": 37, "tx_errors": 0, "rx_discards": 2, "tx_discards": 0},
+    "Ethernet3": {"rx_errors": 0, "tx_errors": 0, "rx_discards": 0, "tx_discards": 0},
+    "Management0": {"rx_errors": 0, "tx_errors": 0, "rx_discards": 0, "tx_discards": 0}
+  }
+}

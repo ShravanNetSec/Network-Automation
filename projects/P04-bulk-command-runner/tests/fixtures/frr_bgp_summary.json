@@ -1,0 +1,11 @@
+{
+  "ipv4Unicast": {
+    "routerId": "10.255.0.1",
+    "as": 65001,
+    "vrfName": "default",
+    "peers": {
+      "10.0.12.2": {"remoteAs": 65002, "state": "Established", "pfxRcd": 1, "pfxSnt": 2, "peerUptime": "00:12:03"}
+    },
+    "totalPeers": 1
+  }
+}

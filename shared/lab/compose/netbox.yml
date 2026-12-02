@@ -1,0 +1,55 @@
+# NetBox source of truth for the lab (used from P01 onwards).
+#   python shared/lab/compose/make_netbox_env.py      # generates netbox.env with random secrets
+#   docker compose -f shared/lab/compose/netbox.yml up -d
+# UI: http://127.0.0.1:8080 (override with NETBOX_PORT). The first start runs migrations and takes about 2 minutes.
+name: netauto-netbox
+
+x-netbox: &netbox
+  image: netboxcommunity/netbox:v4.1.7
+  env_file: [netbox.env]
+  depends_on:
+    postgres: {condition: service_healthy}
+    redis: {condition: service_started}
+    redis-cache: {condition: service_started}
+  volumes:
+    - netbox-media:/opt/netbox/netbox/media
+  restart: unless-stopped
+
+services:
+  netbox:
+    <<: *netbox
+    ports: ["127.0.0.1:${NETBOX_PORT:-8080}:8080"]
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:8080/login/ || exit 1"]
+      start_period: 120s
+      interval: 15s
+      timeout: 3s
+  netbox-worker:
+    <<: *netbox
+    command: ["/opt/netbox/venv/bin/python", "/opt/netbox/netbox/manage.py", "rqworker"]
+    healthcheck: {disable: true}
+  postgres:
+    image: postgres:16.6-alpine
+    env_file: [netbox.env]
+    volumes: [netbox-pg:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -q -U $$POSTGRES_USER"]
+      interval: 10s
+      timeout: 3s
+    restart: unless-stopped
+  redis:
+    image: valkey/valkey:8.0.1-alpine
+    command: ["sh", "-c", "valkey-server --appendonly yes --requirepass $$REDIS_PASSWORD"]
+    env_file: [netbox.env]
+    volumes: [netbox-redis:/data]
+    restart: unless-stopped
+  redis-cache:
+    image: valkey/valkey:8.0.1-alpine
+    command: ["sh", "-c", "valkey-server --requirepass $$REDIS_CACHE_PASSWORD"]
+    env_file: [netbox.env]
+    restart: unless-stopped
+
+volumes:
+  netbox-media:
+  netbox-pg:
+  netbox-redis:

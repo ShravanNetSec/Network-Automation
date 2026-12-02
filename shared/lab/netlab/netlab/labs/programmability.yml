@@ -1,0 +1,19 @@
+# Model-driven programmability: two Catalyst 8000v routers with RESTCONF/NETCONF,
+# plus two IOL routers you configure over SSH/CLI for comparison.
+#
+#   c8k1 ==== c8k2
+#    |          |
+#   rtr1 ---- rtr2
+name: programmability
+description: 2 Catalyst 8000v (RESTCONF/NETCONF) + 2 IOL routers.
+mgmt_subnet: 172.30.4.0/24
+nodes:
+  c8k1: {device: cisco-c8000v}
+  c8k2: {device: cisco-c8000v}
+  rtr1: {device: cisco-iol-router}
+  rtr2: {device: cisco-iol-router}
+links:
+  - [c8k1:eth1, c8k2:eth1]
+  - [c8k1:eth2, rtr1:eth1]
+  - [c8k2:eth2, rtr2:eth1]
+  - [rtr1:eth2, rtr2:eth2]

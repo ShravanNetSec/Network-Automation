@@ -1,0 +1,140 @@
+[build-system]
+requires = ["setuptools==75.6.0", "wheel==0.45.1"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "netauto-library"
+version = "0.1.0"
+description = "Network Automation Project Library: shared library, lab mocks and 45 learning projects."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+# Runtime deps for shared/python/netauto_common and shared/lab/mocks/netauto_mocks.
+# Every version is pinned exactly; bump them deliberately (see docs/decision-guides/dependency-policy.md).
+dependencies = [
+  "pydantic==2.10.3",
+  "PyYAML==6.0.2",
+  "Jinja2==3.1.6",
+  "defusedxml==0.7.1",
+  "fastapi==0.115.6",
+  "uvicorn==0.32.1",
+  "httpx==0.28.1",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest==8.3.4",
+  "pytest-cov==6.0.0",
+  "ruff==0.8.3",
+  "black==24.10.0",
+  "mypy==1.13.0",
+  "types-PyYAML==6.0.12.20240917",
+  "yamllint==1.35.1",
+  "pre-commit==4.0.1",
+  "detect-secrets==1.5.0",
+  "textfsm==1.1.3",          # foundations chapter 7 example
+]
+docs = [
+  "mkdocs==1.6.1",
+  "mkdocs-material==9.5.48",
+]
+# Libraries the projects use. Each project's README lists the subset it needs.
+projects = [
+  "pynetbox==7.4.1",        # P01
+  "netmiko==4.4.0",         # P02, P04
+  "napalm==5.0.0",          # P02, P03, P06
+  "nornir==3.4.1",
+  "nornir-netmiko==1.0.1",
+  "nornir-napalm==0.5.0",
+  "nornir-utils==0.2.0",
+  "GitPython==3.1.43",      # P02
+  "ttp==0.9.5",             # P04
+  "ntc-templates==7.5.0",   # P04
+  "hvac==2.3.0",            # P05
+  "keyring==25.5.0",        # P05
+  "openpyxl==3.1.5",        # P03
+]
+
+[project.scripts]
+netauto-mock = "netauto_mocks.__main__:main"
+netlab = "netlab.cli:main"
+
+[tool.setuptools.packages.find]
+# Each project's src/ is added here as it is built, so `pip install -e .` makes it importable.
+where = [
+  "shared/python",
+  "shared/lab/mocks",
+  "shared/lab/netlab",
+  "projects/P01-netbox-source-of-truth/src",
+  "projects/P02-config-backup-to-git/src",
+  "projects/P03-health-check-report/src",
+  "projects/P04-bulk-command-runner/src",
+  "projects/P05-secrets-management/src",
+  "projects/P06-topology-discovery/src",
+]
+include = ["netauto_common*", "netauto_mocks*", "netlab*", "p0*", "p1*", "p2*", "p3*", "p4*", "p5*"]
+
+[tool.setuptools.package-data]
+netauto_mocks = ["fixtures/**/*"]
+netauto_common = ["templates/*", "py.typed"]
+netlab = ["catalog.yml", "labs/*.yml", "data/*", "py.typed"]
+p03_health_report = ["templates/*"]
+
+# ---------------------------------------------------------------- lint / format
+[tool.black]
+line-length = 100
+target-version = ["py311"]
+extend-exclude = '(shared/ansible/collections|/collections/ansible_collections)'
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+extend-exclude = ["site", ".venv", "build", "shared/ansible/collections", "**/collections/ansible_collections"]
+
+[tool.ruff.lint]
+allowed-confusables = ["➖"]   # validation legend icon
+select =["E", "F", "W", "I", "B", "UP", "S", "SIM", "RUF", "PL", "N"]
+ignore = [
+  "PLR0913",  # network functions legitimately take many params
+  "PLR2004",  # magic values are fine in tests/fixtures
+  "S101",     # assert is fine in tests
+]
+
+[tool.ruff.lint.per-file-ignores]
+"**/tests/**" = ["S", "PLR", "N802", "E501", "RUF012"]   # long XML/YAML literals are clearer unwrapped
+# mocks are API dispatchers: one handler per vendor verb, many early returns by design
+"shared/lab/mocks/**" = ["S104", "PLR0911", "PLR0912", "PLR0915"]
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+warn_unused_ignores = true
+plugins = ["pydantic.mypy"]
+files = ["shared/python/netauto_common", "shared/lab/mocks/netauto_mocks", "shared/lab/netlab/netlab", "tools",
+         "projects/*/src"]
+exclude = ["tests/", "site/", "build/"]
+
+[[tool.mypy.overrides]]
+module = ["defusedxml.*", "pynetbox.*", "netmiko.*", "napalm.*", "nornir.*", "git.*", "ttp.*",
+          "ntc_templates.*", "hvac.*", "keyring.*", "openpyxl.*", "textfsm.*", "genie.*"]
+ignore_missing_imports = true
+
+# ---------------------------------------------------------------- tests
+[tool.pytest.ini_options]
+testpaths = ["shared/python/tests", "shared/lab/mocks/tests", "shared/lab/netlab/tests", "tools/tests", "projects"]
+pythonpath = ["."]
+# importlib mode: every project has its own tests/ folder with similarly named files
+addopts = "-q --strict-markers --import-mode=importlib"
+markers = [
+  "lab: needs a running lab (containerlab/docker); skipped in offline CI",
+]
+
+[tool.coverage.run]
+source = ["netauto_common", "netauto_mocks", "netlab", "p01_netbox_sot", "p02_config_backup", "p03_health_report", "p04_bulk_runner", "p05_secrets", "p06_topology"]
+branch = true
+omit = ["*/__main__.py"]
+
+[tool.coverage.report]
+fail_under = 80
+show_missing = true
+skip_covered = true

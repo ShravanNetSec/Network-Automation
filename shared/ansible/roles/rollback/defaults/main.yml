@@ -1,0 +1,8 @@
+---
+# Input: `backup_file`, a fact set by the backup role. Rollback refuses to run without it.
+rollback_platform: "{{ backup_platform | default('cli') }}"
+# EOS/IOS-XE support full config replace; other CLI platforms fall back to merge,
+# which may NOT remove lines the change added. Each project documents its exact method.
+rollback_cli_replace_platforms:
+  - arista.eos.eos
+  - cisco.ios.ios

@@ -1,0 +1,3 @@
+---
+# Plain vars point at vault_* vars, so grep finds where a secret is used without decrypting.
+lab_api_token: "{{ vault_lab_api_token }}"

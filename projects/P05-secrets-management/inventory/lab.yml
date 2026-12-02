@@ -1,0 +1,6 @@
+defaults:
+  username_env: LAB_USER
+  password_env: LAB_PASSWORD
+devices:
+  - {name: pa-lab-01, host: 127.0.0.1, port: 8443, platform: panos, role: firewall, site: lab-dc1,
+     data: {scheme: http, vault_path: netauto/panos/pa-lab-01}}

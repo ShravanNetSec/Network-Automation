@@ -1,0 +1,5 @@
+Interface              IP-Address      OK? Method Status                Protocol
+GigabitEthernet1       10.0.0.1        YES NVRAM  up                    up
+GigabitEthernet2       unassigned      YES unset  administratively down down
+GigabitEthernet3       10.0.12.1       YES manual up                    down
+Loopback0              10.255.0.1      YES manual up                    up

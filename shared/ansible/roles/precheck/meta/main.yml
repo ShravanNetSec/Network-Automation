@@ -1,0 +1,11 @@
+---
+galaxy_info:
+  role_name: precheck
+  namespace: netauto
+  author: netauto-library
+  description: Read-only pre-change checks (blast radius, window, state assertions)
+  license: MIT
+  min_ansible_version: "2.16"
+  platforms: []
+  galaxy_tags: [network, safety]
+dependencies: []

@@ -1,0 +1,63 @@
+---
+# Takes a timestamped, checksummed config backup BEFORE any change.
+# Sets: backup_file (path on the control node) for the rollback role.
+# Safe in check mode: it only reads from the device and writes locally.
+- name: Backup | ensure per-host backup directory exists
+  ansible.builtin.file:
+    path: "{{ backup_root }}/{{ inventory_hostname }}"
+    state: directory
+    mode: "0750"
+  delegate_to: localhost
+  check_mode: false
+
+- name: Backup | set backup file name
+  ansible.builtin.set_fact:
+    backup_file: >-
+      {{ backup_root }}/{{ inventory_hostname }}/{{ inventory_hostname }}_{{ now(utc=true, fmt='%Y%m%dT%H%M%SZ') }}.cfg
+
+- name: Backup | collect config
+  ansible.builtin.include_tasks: "{{ backup_platform }}.yml"
+
+- name: Backup | record sha256 checksum
+  ansible.builtin.stat:
+    path: "{{ backup_file }}"
+    checksum_algorithm: sha256
+  register: backup_stat
+  delegate_to: localhost
+
+- name: Backup | refuse empty backups
+  ansible.builtin.assert:
+    that:
+      - backup_stat.stat.exists
+      - backup_stat.stat.size > 0
+    fail_msg: "Backup for {{ inventory_hostname }} is empty - refusing to continue the change."
+    quiet: true
+
+- name: Backup | write checksum side-car
+  ansible.builtin.copy:
+    content: "{{ backup_stat.stat.checksum }}\n"
+    dest: "{{ backup_file }}.sha256"
+    mode: "0640"
+  delegate_to: localhost
+  check_mode: false
+
+- name: Backup | find old backups
+  ansible.builtin.find:
+    paths: "{{ backup_root }}/{{ inventory_hostname }}"
+    patterns: "*.cfg"
+  register: backup_found
+  delegate_to: localhost
+
+- name: Backup | select local backups beyond backup_keep (oldest first)
+  ansible.builtin.set_fact:
+    backup_old: >-
+      {{ (backup_found.files | sort(attribute='mtime') | map(attribute='path') | list)[: -(backup_keep | int)] }}
+  when: backup_found.matched | int > backup_keep | int
+
+- name: Backup | prune old local backups and their checksums
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: absent
+  loop: "{{ backup_old | default([]) + (backup_old | default([]) | map('regex_replace', '$', '.sha256') | list) }}"
+  delegate_to: localhost
+  check_mode: false

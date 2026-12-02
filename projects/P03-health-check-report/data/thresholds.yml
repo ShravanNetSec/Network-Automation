@@ -1,0 +1,13 @@
+# Health thresholds. Tune per environment; values are inclusive (≥ warn → WARN).
+cpu_pct: {warn: 70, crit: 90}
+mem_used_pct: {warn: 80, crit: 90}
+min_uptime_hours: 24            # less = "rebooted recently?" WARN
+interface_errors: {warn: 1, crit: 1000}   # worst interface, rx+tx error counters
+
+# Software compliance: anything not listed is WARN (versions are strings - quote them!)
+approved_versions:
+  panos: ["11.1.4", "11.1.5"]
+  eos: ["4.33.1F"]
+
+ha_healthy_states: [active, passive, standalone, disabled]
+ignore_down_interfaces: [Management1]   # exact names that may legitimately be down

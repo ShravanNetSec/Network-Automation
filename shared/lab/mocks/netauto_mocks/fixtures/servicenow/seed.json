@@ -1,0 +1,47 @@
+{
+  "change_request": [
+    {
+      "sys_id": "c0ffee00000000000000000000000001",
+      "number": "CHG0001001",
+      "short_description": "Allow app-srv-01 to db-srv-01 on tcp/5432",
+      "description": "Firewall rule request.\nsource: 10.10.30.21\ndestination: 10.10.40.31\nservice: tcp/5432\napplication: postgres\njustification: new reporting service",
+      "type": "normal",
+      "state": "-2",
+      "approval": "approved",
+      "assignment_group": "netsec",
+      "requested_by": "app-owner-lab",
+      "start_date": "2026-11-25 22:00:00",
+      "end_date": "2026-11-25 23:00:00",
+      "u_firewall_scope": "DG-DC",
+      "sys_created_on": "2026-11-20 09:12:00",
+      "sys_updated_on": "2026-11-21 14:30:00"
+    },
+    {
+      "sys_id": "c0ffee00000000000000000000000002",
+      "number": "CHG0001002",
+      "short_description": "Remove TEMP-any-any rule",
+      "description": "Cleanup after INC0012345",
+      "type": "normal",
+      "state": "-4",
+      "approval": "requested",
+      "assignment_group": "netsec",
+      "requested_by": "secops-lab",
+      "u_firewall_scope": "DG-DC",
+      "sys_created_on": "2026-11-21 10:00:00",
+      "sys_updated_on": "2026-11-21 10:00:00"
+    }
+  ],
+  "incident": [
+    {
+      "sys_id": "1ac1de0000000000000000000000001",
+      "number": "INC0012345",
+      "short_description": "pa-dc-01a high dataplane CPU",
+      "priority": "2",
+      "state": "2",
+      "assignment_group": "netsec",
+      "cmdb_ci": "pa-dc-01a",
+      "sys_created_on": "2026-11-18 03:22:00",
+      "sys_updated_on": "2026-11-18 05:10:00"
+    }
+  ]
+}

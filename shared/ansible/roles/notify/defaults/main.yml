@@ -1,0 +1,10 @@
+---
+# Webhook URL is read from the environment and is never stored in the repo.
+# Empty means "log only".
+notify_webhook_url: "{{ lookup('ansible.builtin.env', 'NETAUTO_WEBHOOK_URL') }}"
+notify_kind: slack # slack | teams | generic
+notify_status: info # info | success | failure
+notify_message: "netauto: {{ ansible_play_name | default('play') }} on {{ inventory_hostname }}"
+notify_change_id: "{{ change_id | default('CHG-LAB-0000') }}"
+# Local JSON-lines audit log, always written.
+notify_log_file: "{{ playbook_dir }}/logs/notifications.jsonl"

@@ -1,0 +1,13 @@
+id: P05
+status: done
+validation:
+  - check: Unit tests (KV v2 semantics, rotation + rollbacks, audit rules, CLI), 95% coverage
+    result: tested
+  - check: Lint (ruff, black, mypy --strict, ansible-lint production)
+    result: tested
+  - check: Real HashiCorp Vault 1.18.2 - AppRole, policy boundary (403), rotation end-to-end
+    result: tested
+  - check: Ansible Vault + community.hashi_vault lookup playbook (Linux container)
+    result: tested
+  - check: Production Vault operations (HA, TLS, auto-unseal, audit device)
+    result: written

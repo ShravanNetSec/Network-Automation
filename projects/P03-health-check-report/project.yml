@@ -1,0 +1,14 @@
+id: P03
+status: done
+validation:
+  - check: Unit tests (recorded NAPALM getters, in-process PAN-OS mock), 97% coverage
+    result: tested
+  - check: Lint (ruff, black, mypy --strict)
+    result: tested
+  - check: CLI against the dockerized PAN-OS mock (HTTP)
+    result: tested
+  - check: NAPALM against real EOS/IOS/NX-OS/Junos
+    result: written
+    notes: getter mapping tested with recorded output; run against containerlab cEOS with eAPI enabled
+  - check: Real PAN-OS
+    result: written

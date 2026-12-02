@@ -1,0 +1,9 @@
+# P03 lab inventory (generate the real one from NetBox with P01).
+defaults:
+  username_env: LAB_USER
+  password_env: LAB_PASSWORD
+devices:
+  - {name: pa-lab-01, host: 127.0.0.1, port: 8443, platform: panos, role: firewall, site: lab-dc1,
+     data: {scheme: http}}
+  - {name: leaf1, host: 172.20.20.11, platform: eos, role: leaf, site: lab-dc1}
+  - {name: leaf2, host: 172.20.20.12, platform: eos, role: leaf, site: lab-dc1}

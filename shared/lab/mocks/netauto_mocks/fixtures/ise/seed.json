@@ -1,0 +1,44 @@
+{
+  "networkdevice": [
+    {
+      "id": "6c5c7c40-0001-11ef-9000-000000000001",
+      "name": "sw-access-01",
+      "description": "Lab access switch",
+      "profileName": "Cisco",
+      "coaPort": 1700,
+      "NetworkDeviceIPList": [{"ipaddress": "10.20.0.11", "mask": 32}],
+      "NetworkDeviceGroupList": ["Location#All Locations#LAB-DC1", "Device Type#All Device Types#Access-Switch"],
+      "authenticationSettings": {"networkProtocol": "RADIUS", "radiusSharedSecret": "lab-only-placeholder", "enableKeyWrap": false}
+    },
+    {
+      "id": "6c5c7c40-0001-11ef-9000-000000000002",
+      "name": "wlc-01",
+      "description": "Lab WLC",
+      "profileName": "Cisco",
+      "coaPort": 1700,
+      "NetworkDeviceIPList": [{"ipaddress": "10.20.0.21", "mask": 32}],
+      "NetworkDeviceGroupList": ["Location#All Locations#LAB-DC1", "Device Type#All Device Types#WLC"],
+      "authenticationSettings": {"networkProtocol": "RADIUS", "radiusSharedSecret": "lab-only-placeholder", "enableKeyWrap": false}
+    }
+  ],
+  "networkdevicegroup": [
+    {"id": "a1000000-0000-0000-0000-000000000001", "name": "Location#All Locations#LAB-DC1", "othername": "Location"},
+    {"id": "a1000000-0000-0000-0000-000000000002", "name": "Device Type#All Device Types#Access-Switch", "othername": "Device Type"}
+  ],
+  "endpointgroup": [
+    {"id": "e1000000-0000-0000-0000-000000000001", "name": "Workstation", "description": "Identity group for corporate workstations", "systemDefined": false},
+    {"id": "e1000000-0000-0000-0000-000000000002", "name": "IOT-Cameras", "description": "IP cameras (MAB)", "systemDefined": false},
+    {"id": "e1000000-0000-0000-0000-000000000003", "name": "Blocked_List", "description": "Blocked endpoints", "systemDefined": true}
+  ],
+  "endpoint": [
+    {"id": "f1000000-0000-0000-0000-000000000001", "name": "00:50:56:AA:BB:01", "mac": "00:50:56:AA:BB:01", "description": "lab-pc-01", "groupId": "e1000000-0000-0000-0000-000000000001", "staticGroupAssignment": true, "staticProfileAssignment": false},
+    {"id": "f1000000-0000-0000-0000-000000000002", "name": "00:50:56:AA:BB:02", "mac": "00:50:56:AA:BB:02", "description": "lab-cam-01", "groupId": "e1000000-0000-0000-0000-000000000002", "staticGroupAssignment": true, "staticProfileAssignment": false}
+  ],
+  "identitygroup": [],
+  "ancpolicy": [
+    {"id": "c1000000-0000-0000-0000-000000000001", "name": "QUARANTINE", "actions": ["QUARANTINE"]},
+    {"id": "c1000000-0000-0000-0000-000000000002", "name": "SHUTDOWN", "actions": ["SHUT_DOWN"]},
+    {"id": "c1000000-0000-0000-0000-000000000003", "name": "PORT_BOUNCE", "actions": ["PORT_BOUNCE"]}
+  ],
+  "ancendpoint": []
+}
