@@ -57,6 +57,8 @@ class Device(BaseModel):
     nornir_platform: str
     get_image: str
     build: Build
+    # argv run with `docker exec -it <container>` for the browser console
+    console: list[str] = Field(min_length=1)
 
     def port_name(self, n: int) -> str:
         return self.iface_format.format(n=n)
@@ -101,9 +103,18 @@ def load_catalog(path: Path | None = None) -> Catalog:
     return Catalog.model_validate(yaml.safe_load(text))
 
 
+class Position(BaseModel):
+    """Where the portal canvas draws a node. Ignored by everything else."""
+
+    model_config = ConfigDict(extra="forbid")
+    x: float
+    y: float
+
+
 class Node(BaseModel):
     model_config = ConfigDict(extra="forbid")
     device: str
+    position: Position | None = None
     image: str = ""  # override the catalog's image resolution
     mgmt_ip: str = ""  # override automatic management IP
     startup_config: str = ""  # path relative to the lab file

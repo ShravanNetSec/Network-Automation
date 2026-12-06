@@ -2,6 +2,7 @@ extends: default
 
 ignore: |
   .venv/
+  .local/
   site/
   node_modules/
   shared/ansible/collections/

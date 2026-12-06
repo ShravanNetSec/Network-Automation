@@ -30,6 +30,27 @@ jobs:
       - run: python -m tools.tasks lint
       - run: python -m tools.tasks test
 
+  portal-ui:
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: shared/lab/netlab/portal-ui
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: shared/lab/netlab/portal-ui/package-lock.json
+      - run: npm ci
+      - run: npm run build # typecheck + build into netlab/portal/static
+      - name: committed build matches the source
+        run: |
+          if ! git diff --exit-code -- ../netlab/portal/static; then
+            echo "run npm run build in portal-ui and commit netlab/portal/static"
+            exit 1
+          fi
+
   secrets:
     runs-on: ubuntu-24.04
     steps:

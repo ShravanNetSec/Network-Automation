@@ -8,6 +8,7 @@
 # Credentials are never stored here. Each device names an env var (password_env);
 # when it is unset the generated inventory falls back to LAB_PASSWORD.
 # Vendor default lab credentials are listed in docs/lab-platform.md.
+# console: argv the portal runs with `docker exec -it` (vrnetlab VMs: serial on telnet :5000).
 devices:
   cisco-iol-router:
     title: Cisco IOS-XE router (IOL)
@@ -28,6 +29,7 @@ devices:
     get_image: >-
       Cisco Modeling Labs Free (free Cisco account): download the CML reference-platform ISO,
       copy the IOL binary out of it, then `netlab image-build cisco-iol-router <file>`.
+    console: [telnet, 127.0.0.1, "5000"]
     build:
       method: vrnetlab
       dir: cisco/iol
@@ -52,6 +54,7 @@ devices:
     get_image: >-
       Same CML reference-platform ISO as the IOL router (the IOL-L2 binary).
       `netlab image-build cisco-iol-l2 <file>`.
+    console: [telnet, 127.0.0.1, "5000"]
     build:
       method: vrnetlab
       dir: cisco/iol
@@ -74,6 +77,7 @@ devices:
     get_image: >-
       software.cisco.com (free Cisco account): Catalyst 8000V Edge, the .qcow2 file.
       `netlab image-build cisco-c8000v <file.qcow2>`.
+    console: [telnet, 127.0.0.1, "5000"]
     build:
       method: vrnetlab
       dir: cisco/c8000v
@@ -96,6 +100,7 @@ devices:
     get_image: >-
       software.cisco.com (free Cisco account): Nexus 9000v, the nexus9300v64 .qcow2 file.
       `netlab image-build cisco-n9kv <file.qcow2>`.
+    console: [telnet, 127.0.0.1, "5000"]
     build:
       method: vrnetlab
       dir: cisco/n9kv
@@ -119,6 +124,7 @@ devices:
       Palo Alto Networks support portal: PA-VM-KVM-<version>.qcow2 (an eval licence comes from
       your account team; unlicensed it still boots and accepts config, commit and the XML API).
       `netlab image-build paloalto-pavm <file.qcow2>`.
+    console: [telnet, 127.0.0.1, "5000"]
     build:
       method: vrnetlab
       dir: paloalto/pan
@@ -142,6 +148,7 @@ devices:
     get_image: >-
       Built from this repo: `docker compose -f shared/lab/compose/mocks.yml build`
       (run it where containerlab runs, inside WSL). API on http://<mgmt-ip>:8000.
+    console: [sh]
     build:
       method: repo
       dir: shared/lab/compose/mocks.yml
@@ -164,6 +171,7 @@ devices:
     get_image: >-
       arista.com (free account): cEOS64-lab-<version>.tar.xz.
       `netlab image-build arista-ceos <file.tar.xz>` (runs docker import).
+    console: [Cli]
     build:
       method: docker-import
 
@@ -184,6 +192,7 @@ devices:
     ansible_network_os: nokia.srlinux.srlinux
     nornir_platform: nokia_srl
     get_image: Public image, pulled automatically on deploy.
+    console: [sr_cli]
     build:
       method: pull
 
@@ -203,6 +212,7 @@ devices:
     ansible_network_os: frr.frr.frr
     nornir_platform: linux
     get_image: Public image, pulled automatically on deploy.
+    console: [vtysh]
     build:
       method: pull
 
@@ -222,6 +232,7 @@ devices:
     ansible_network_os: ""
     nornir_platform: linux
     get_image: Public image, pulled automatically on deploy.
+    console: [bash]
     build:
       method: pull
 

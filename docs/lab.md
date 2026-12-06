@@ -26,7 +26,8 @@ All published ports bind to **127.0.0.1 only**.
 
 > **Real vendor devices (PA-VM, Nexus 9000v, Catalyst, IOS-XE):** use the
 > [NetLab platform](lab-platform.md). `netlab deploy <lab>` builds and starts multi-vendor
-> labs from the Windows prompt and writes the Ansible/Nornir inventory for you.
+> labs from the Windows prompt and writes the Ansible/Nornir inventory for you;
+> `netlab portal` does the same from a topology canvas in your browser.
 
 ## 1. Offline (no Docker)
 

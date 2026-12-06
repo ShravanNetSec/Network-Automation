@@ -1,6 +1,6 @@
 # NetLab Portal: a local multi-vendor lab platform (design)
 
-**Status:** phase 1 (engine + `netlab` CLI) is built; the web portal is phase 2. **Target host:** this PC: Windows 11 Home, i5-13420H (12 threads),
+**Status:** phases 1 (engine + `netlab` CLI) and 2 (web portal, `netlab portal`) are built. **Target host:** this PC: Windows 11 Home, i5-13420H (12 threads),
 16 GB RAM, WSL2 Ubuntu with `/dev/kvm` available, Docker Desktop.
 
 ## 1. Goal
@@ -205,12 +205,47 @@ Inventories never contain passwords. They read `NETLAB_<VENDOR>_PASSWORD`, else 
 Heavy KVM devices keep booting for 5-15 minutes after `deploy` returns. `netlab status`
 shows them as healthy once they are ready.
 
+**Keep WSL running while a lab is up.** Windows stops the WSL2 VM about a minute after the
+last WSL window or command exits, and every lab container stops with it. Docker starts them
+again on the next WSL command, but addresses netlab set at deploy (linux-host `ip`) and any
+config you typed are gone, and KVM devices reboot. `setup-host.ps1` sets `vmIdleTimeout=-1` in
+`.wslconfig` to stop this (then `wsl --shutdown` once). `netlab portal` also holds WSL open
+while it runs.
+
+### The portal
+
+```powershell
+netlab portal                     # opens http://127.0.0.1:8080 in your browser
+netlab portal --port 8090 --no-browser
+```
+
+| Area | What it does |
+|---|---|
+| Left: devices | The catalog by vendor, with RAM, `VM` for KVM devices, and whether the image is built. Drag one onto the canvas. |
+| Canvas | Drag from a device's blue dot to another device to cable them; the next free `ethN` is picked on each side. Click a cable to change its ports. Delete removes the selection. |
+| Right: inspector | Lab settings and a live RAM meter, or the selected device's settings and state. **Plan** shows the budget, warnings and missing images. |
+| Top bar | Open a built-in profile or one of your labs, New, Import a lab YAML, Save / Save as, Plan, Deploy, Destroy, Export (lab file, containerlab topology, Ansible, Nornir). |
+| Bottom drawer | Deploy/destroy output as it happens, and one tab per console. Double-click a running device for its CLI (FRR `vtysh`, SR Linux `sr_cli`, cEOS `Cli`, vrnetlab VMs' serial console). |
+
+Labs you save go to `.local/netlab/designs/<name>.yml`, the same format as above, so
+`netlab deploy .local/netlab/designs/<name>.yml` works too. Built-in profiles are read-only:
+Save as makes your own copy. Device badges show `booting` until a KVM device's health check
+passes.
+
+The portal listens on 127.0.0.1 only and refuses requests whose Host or Origin is not
+localhost, so other web pages in your browser cannot drive it. There is no login: anyone who
+can use this PC's localhost can deploy labs and open root consoles.
+
+To change the UI: `cd shared/lab/netlab/portal-ui`, `npm ci`, then `npm run dev` (port 5173,
+proxies the API to a running `netlab portal`) or `npm run build`. The build goes to
+`netlab/portal/static/` and is committed, so running the portal needs only Python.
+
 ## 9. Build phases
 
 | Phase | Delivers | Status |
 |---|---|---|
 | **1. Engine + CLI** | Setup scripts, catalog, image builder (vrnetlab wrapper), RAM guard, `netlab deploy/destroy/status/doctor`, 5 profiles, inventory generation | **built** |
-| **2. Portal** | FastAPI + React Flow canvas, deploy button, boot progress, browser consoles | planned |
+| **2. Portal** | FastAPI + React Flow canvas, deploy button, boot progress, browser consoles | **built** |
 | **3. Automation workspace** | code-server, NetBox sync, Panorama mock wired to PA-VM, real Panorama solo profile, 9800-CL + mock APs | planned |
 | **4. Exercise packs** | Graded labs tied to repo projects, snapshot/reset | planned |
 
