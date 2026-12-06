@@ -37,6 +37,8 @@ memory=${MemoryGB}GB
 processors=$Processors
 swap=${SwapGB}GB
 nestedVirtualization=true
+# keep the VM (and running labs) up when no WSL window is open; default stops it after ~60 s idle
+vmIdleTimeout=-1
 "@ | Set-Content -Path $path -Encoding ascii
 
 Write-Host "Wrote $path (memory=${MemoryGB}GB processors=$Processors swap=${SwapGB}GB)."

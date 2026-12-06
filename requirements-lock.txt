@@ -58,6 +58,7 @@ typing_extensions==4.16.0
 tzdata==2026.6
 urllib3==2.8.0
 uvicorn==0.32.1
+websockets==14.1
 virtualenv==21.15.12
 watchdog==7.1.1
 yamllint==1.35.1

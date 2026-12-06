@@ -9,9 +9,10 @@ from __future__ import annotations
 
 import os
 import re
+import shlex
 import shutil
 import subprocess
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from pathlib import Path, PureWindowsPath
 
@@ -99,6 +100,70 @@ def run(
         detail = (res.err or res.out).strip().splitlines()[-5:]
         raise HostError(f"failed ({res.code}): {' '.join(cmd)}\n" + "\n".join(detail))
     return res
+
+
+def stream(
+    cmd: Sequence[str], on_line: Callable[[str], None], *, root: bool = True, check: bool = True
+) -> int:
+    """Run ``cmd`` on the lab host, handing each output line (stdout+stderr) to ``on_line``."""
+    full = [*_prefix(root), *cmd]
+    if on_windows() and not shutil.which("wsl"):
+        raise HostError("wsl.exe not found: install WSL2 (see docs/lab-platform.md)")
+    try:
+        proc = subprocess.Popen(  # noqa: S603 - argv list, no shell
+            full,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT,
+            stdin=subprocess.DEVNULL,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+        )
+    except FileNotFoundError as exc:
+        raise HostError(f"cannot run {full[0]}: {exc}") from exc
+    assert proc.stdout is not None
+    tail: list[str] = []
+    for raw in proc.stdout:
+        line = ANSI_RE.sub("", raw.rstrip("\r\n"))
+        tail = [*tail[-4:], line]
+        on_line(line)
+    code = proc.wait()
+    if check and code != 0:
+        raise HostError(f"failed ({code}): {' '.join(cmd)}\n" + "\n".join(tail))
+    return code
+
+
+ANSI_RE = re.compile(r"\x1b\[[0-9;?]*[A-Za-z]")
+
+
+def console_argv(container: str, cli: Sequence[str], rows: int, cols: int) -> list[str]:
+    """argv for an interactive console on a lab node, with a real terminal on the Linux side.
+
+    ``script`` allocates the pseudo-terminal (Python cannot on Windows), sized to the browser.
+    """
+    if not re.fullmatch(r"clab-[a-z0-9-]+", container):
+        raise HostError(f"not a lab container: {container!r}")
+    rows, cols = max(5, min(rows, 300)), max(20, min(cols, 500))
+    command = " ".join(shlex.quote(c) for c in ["docker", "exec", "-it", container, *cli])
+    inner = f"stty rows {rows} cols {cols}; exec {command}"
+    return [*_prefix(True), "script", "-qfec", inner, "/dev/null"]
+
+
+def keep_wsl_awake() -> subprocess.Popen[bytes] | None:
+    """Hold a WSL session open so Windows does not stop the idle VM (and every lab with it).
+
+    WSL shuts its VM down about a minute after the last ``wsl`` process exits, whatever runs
+    inside. ``vmIdleTimeout=-1`` in .wslconfig (setup-host.ps1) fixes that for good; this
+    covers the portal's lifetime either way. Returns None off Windows.
+    """
+    if not on_windows() or not shutil.which("wsl"):
+        return None
+    return subprocess.Popen(  # noqa: S603 - fixed argv
+        ["wsl", "-d", distro(), "--", "sleep", "infinity"],  # noqa: S607 - wsl.exe from PATH
+        stdin=subprocess.DEVNULL,
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+    )
 
 
 def clab(*args: str, **kw: object) -> Result:

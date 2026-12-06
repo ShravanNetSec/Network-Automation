@@ -18,6 +18,7 @@ dependencies = [
   "defusedxml==0.7.1",
   "fastapi==0.115.6",
   "uvicorn==0.32.1",
+  "websockets==14.1",        # netlab portal browser consoles (uvicorn WebSocket backend)
   "httpx==0.28.1",
 ]
 
@@ -77,7 +78,7 @@ include = ["netauto_common*", "netauto_mocks*", "netlab*", "p0*", "p1*", "p2*", 
 [tool.setuptools.package-data]
 netauto_mocks = ["fixtures/**/*"]
 netauto_common = ["templates/*", "py.typed"]
-netlab = ["catalog.yml", "labs/*.yml", "data/*", "py.typed"]
+netlab = ["catalog.yml", "labs/*.yml", "data/*", "py.typed", "portal/static/*", "portal/static/assets/*"]
 p03_health_report = ["templates/*"]
 
 # ---------------------------------------------------------------- lint / format
