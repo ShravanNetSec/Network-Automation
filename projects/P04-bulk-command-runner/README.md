@@ -126,7 +126,7 @@ sequenceDiagram
 ```mermaid
 stateDiagram-v2
     [*] --> Empty: blank
-    [*] --> Chained: contains ; newline && || $( or backtick
+    [*] --> Chained: contains ; newline && || $() or backtick
     [*] --> Verb
     Verb --> NotRead: not show/display/get/info
     Verb --> DenyWord: reload/clear/debug/configure/... in the command
