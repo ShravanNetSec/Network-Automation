@@ -3,7 +3,7 @@
     netlab doctor                      check WSL2, KVM, Docker, containerlab, vrnetlab
     netlab catalog                     devices you can use
     netlab images                      which vendor images are ready
-    netlab image-build DEVICE FILE     turn a downloaded vendor file into an image
+    netlab image-build DEVICE [FILE]   turn a downloaded vendor file into an image
     netlab labs                        built-in lab profiles and their RAM
     netlab plan LAB                    validate + RAM check + write files, no deploy
     netlab deploy LAB                  plan, then start it with containerlab
@@ -85,7 +85,7 @@ def cmd_images(cat: Catalog, _: argparse.Namespace) -> int:
 def cmd_image_build(cat: Catalog, a: argparse.Namespace) -> int:
     dev = cat.get(a.device)
     root = repo_root() or Path.cwd()
-    image = images.build(a.device, dev, Path(a.file), root, state_dir())
+    image = images.build(a.device, dev, Path(a.file) if a.file else None, root, state_dir())
     print(f"built {image} for {a.device}")
     return ExitCode.OK
 
@@ -239,7 +239,7 @@ def build_parser() -> argparse.ArgumentParser:
     sub.add_parser("images", help="show which images are ready")
     ib = sub.add_parser("image-build", help="build an image from a downloaded vendor file")
     ib.add_argument("device")
-    ib.add_argument("file")
+    ib.add_argument("file", nargs="?", help="downloaded vendor file (not needed for repo images)")
     sub.add_parser("labs", help="list built-in lab profiles")
     for name, helptext in (("plan", "validate and write files"), ("deploy", "start a lab")):
         sp = sub.add_parser(name, help=helptext)

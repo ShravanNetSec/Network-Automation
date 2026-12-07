@@ -4,10 +4,38 @@
   <devices>
     <entry name="localhost.localdomain">
       <deviceconfig><system><hostname>pa-lab-01</hostname></system></deviceconfig>
+      <network>
+        <interface>
+          <ethernet>
+            <entry name="ethernet1/1"><layer3><ip><entry name="203.0.113.2/24"/></ip></layer3><comment>internet</comment></entry>
+            <entry name="ethernet1/2"><layer3><ip><entry name="10.10.30.1/24"/></ip></layer3><comment>app</comment></entry>
+            <entry name="ethernet1/3"><layer3><ip><entry name="10.10.10.1/24"/></ip></layer3><comment>web dmz</comment></entry>
+          </ethernet>
+        </interface>
+        <virtual-router>
+          <entry name="default">
+            <interface><member>ethernet1/1</member><member>ethernet1/2</member><member>ethernet1/3</member></interface>
+            <routing-table>
+              <ip>
+                <static-route>
+                  <entry name="default-route">
+                    <destination>0.0.0.0/0</destination>
+                    <nexthop><ip-address>203.0.113.1</ip-address></nexthop>
+                    <interface>ethernet1/1</interface>
+                    <metric>10</metric>
+                  </entry>
+                </static-route>
+              </ip>
+            </routing-table>
+          </entry>
+        </virtual-router>
+      </network>
       <vsys>
         <entry name="vsys1">
           <zone>
-            <entry name="trust"/><entry name="untrust"/><entry name="dmz"/>
+            <entry name="untrust"><network><layer3><member>ethernet1/1</member></layer3></network></entry>
+            <entry name="trust"><network><layer3><member>ethernet1/2</member></layer3></network></entry>
+            <entry name="dmz"><network><layer3><member>ethernet1/3</member></layer3></network></entry>
           </zone>
           <address>
             <entry name="web-srv-01"><ip-netmask>10.10.10.11/32</ip-netmask></entry>

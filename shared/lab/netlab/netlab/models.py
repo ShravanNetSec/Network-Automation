@@ -59,6 +59,8 @@ class Device(BaseModel):
     build: Build
     # argv run with `docker exec -it <container>` for the browser console
     console: list[str] = Field(min_length=1)
+    # netlab makes a self-signed lab certificate at deploy and mounts it at /tls in the node
+    lab_tls: bool = False
 
     def port_name(self, n: int) -> str:
         return self.iface_format.format(n=n)

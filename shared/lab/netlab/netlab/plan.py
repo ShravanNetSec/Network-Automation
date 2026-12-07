@@ -16,6 +16,8 @@ from .models import Catalog, Device, Lab
 FIRST_HOST_OFFSET = 11
 # Docker, containerlab and the WSL kernel need headroom beyond the nodes themselves.
 DEFAULT_RESERVE_MB = 1024
+# Lab certificate for nodes with lab_tls (cert.pem/key.pem), relative to the lab directory.
+TLS_DIR = "tls"
 
 
 class PlanError(ValueError):
@@ -162,6 +164,8 @@ def render_topology(plan: Plan, lab_dir: Path) -> dict[str, Any]:
             n["startup-config"] = str((base / src.startup_config).resolve())
         if pn.device_id == "frr":
             n["binds"] = ["frr-daemons:/etc/frr/daemons"]
+        if pn.device.lab_tls:
+            n["binds"] = [*n.get("binds", []), f"{TLS_DIR}:/tls:ro"]
         if pn.device_id == "linux-host" and src.ip:
             execs = [f"ip addr add {src.ip} dev eth1"]
             if src.gateway:
@@ -216,6 +220,12 @@ def render_ansible_inventory(plan: Plan) -> dict[str, Any]:
 
 def _ansible_vars(dev: Device) -> dict[str, Any]:
     v: dict[str, Any] = {"ansible_user": dev.username}
+    if dev.vendor == "paloalto":
+        # PA-VM and the repo's PAN-OS mocks alike: the paloaltonetworks.panos collection
+        # runs on the controller and talks to the API (XML/REST over HTTPS).
+        v["ansible_password"] = _password_ref(dev)
+        v["ansible_connection"] = "local"
+        return v
     if dev.kind == "linux":
         v["ansible_connection"] = "community.docker.docker"
         return v
@@ -223,7 +233,7 @@ def _ansible_vars(dev: Device) -> dict[str, Any]:
     if dev.ansible_network_os:
         v["ansible_connection"] = "ansible.netcommon.network_cli"
         v["ansible_network_os"] = dev.ansible_network_os
-    else:  # PAN-OS: the paloaltonetworks.panos collection talks to the API from localhost
+    else:  # API-only devices: modules run on the controller
         v["ansible_connection"] = "local"
     return v
 

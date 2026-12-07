@@ -44,6 +44,12 @@ curl -s -X POST https://192.0.2.10/api/ --data-urlencode type=keygen \
 | revert candidate | `type=op&cmd=<revert><config></config></revert>` |
 | hit counts | `type=op&cmd=<show><rule-hit-count><vsys><vsys-name><entry name='vsys1'><rule-base><entry name='security'><rules><all/></rules></entry></rule-base></entry></vsys-name></vsys></rule-hit-count></show>` |
 | refresh EDL | `type=op&cmd=<request><system><external-list><refresh><type><ip><name>edl1</name></ip></type></refresh></external-list></system></request>` |
+| validate without committing | `type=op&cmd=<validate><full></full></validate>`: returns a job id; poll it like a commit |
+| which rule would match? | `type=op&cmd=<test><security-policy-match><from>untrust</from><to>dmz</to><source>198.51.100.7</source><destination>10.10.10.11</destination><protocol>6</protocol><destination-port>443</destination-port></security-policy-match></test>` |
+| interfaces / routes | `type=op&cmd=<show><interface>all</interface></show>`, `type=op&cmd=<show><routing><route></route></routing></show>` |
+| tag an IP (dynamic address groups) | `type=user-id&cmd=<uid-message><type>update</type><payload><register><entry ip="10.1.1.5"><tag><member>quarantine</member></tag></entry></register></payload></uid-message>` (`<unregister>` removes) |
+| registered IPs / DAG members | `type=op&cmd=<show><object><registered-ip><all></all></registered-ip></object></show>`, `…<dynamic-address-group><all></all></dynamic-address-group>…` |
+| Panorama device groups / templates | `type=op&cmd=<show><devicegroups></devicegroups></show>`, `type=op&cmd=<show><templates></templates></show>` |
 
 **Tip:** to find the XML for any CLI command, run `debug cli on` on the firewall CLI, then the
 command. It prints the XML. Or use the API browser at `https://<fw>/api` in a browser.
@@ -64,6 +70,10 @@ command. It prints the XML. Or use the API browser at `https://<fw>/api` in a br
 | 17 / 18 | invalid / malformed command |
 | 22 | session timed out |
 | 403 | returned with HTTP 403 for invalid credentials or an invalid key |
+
+A failed commit still returns `status="success"` when it is queued: the failure shows up in
+the job (`result=FAIL`) with `<details><line>` entries such as
+`rulebase -> security -> rules -> allow-db -> destination 'db-srv-99' is not a valid reference`.
 
 The mock in `shared/lab/mocks` uses these codes for the situations it simulates. Always
 check `status` first. The code alone isn't enough, since several codes appear with `status="success"`.

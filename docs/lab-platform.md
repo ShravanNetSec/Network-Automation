@@ -84,7 +84,7 @@ The portal is a thin layer on top: catalog, canvas, RAM guard, consoles, invento
 | Cisco Catalyst switch (L2/L3) | IOL-L2, `cisco_iol type: L2` | ~0.5 GB | Same CML ISO |
 | Cisco Catalyst 8000v router (RESTCONF/NETCONF) | `cisco_c8000v` | 4 GB | software.cisco.com, free with a Cisco account |
 | Cisco Nexus 9000 | NX-OSv 9000, `cisco_n9kv` | 8 GB (lite: ~6) | software.cisco.com (Nexus 9000v is a free download) |
-| Palo Alto firewall | PA-VM KVM, `paloalto_panos` | 6.5 GB | Palo Alto support portal; eval licence via your account team. Unlicensed boots and accepts config/commit/XML API, with limited features |
+| Palo Alto firewall | PA-VM KVM, `paloalto_panos` / API mock | 6.5 / 0.1 GB | Palo Alto support portal; eval licence via your account team. Unlicensed boots and accepts config/commit/XML API, with limited features. Without an image, use the repo's **firewall API mock** (`paloalto-pavm-mock`) |
 | Palo Alto Panorama | mock (default) / Panorama KVM (solo) | 0.1 / 16 GB | Repo mock / Palo Alto support portal |
 | Wireless LAN controller | Catalyst 9800-CL, generic KVM node | 8 GB | software.cisco.com |
 | Access points | mock AP inventory + WLC config | ~0 | built-in |
@@ -211,6 +211,40 @@ again on the next WSL command, but addresses netlab set at deploy (linux-host `i
 config you typed are gone, and KVM devices reboot. `setup-host.ps1` sets `vmIdleTimeout=-1` in
 `.wslconfig` to stop this (then `wsl --shutdown` once). `netlab portal` also holds WSL open
 while it runs.
+
+### Palo Alto without a vendor image
+
+Two catalog devices run the repo's PAN-OS API mock, so you can practise Palo Alto automation
+before (or without) getting a PA-VM image:
+
+| Device | Answers as | Use it for |
+|---|---|---|
+| `paloalto-pavm-mock` | a PA-VM firewall (vsys1, three interfaces, zones, rules) | XML/REST API, commits, `test security-policy-match`, `show interface` / `show routing route`, User-ID tags |
+| `paloalto-panorama-mock` | Panorama (device groups DG-DC / DG-BRANCH, template stack TS-DC) | shared objects, pre/post rules, `commit-all`, `show devicegroups` / `show templates`, dynamic address groups |
+
+Build the image once (`netlab image-build paloalto-pavm-mock`), then add either device to a
+lab. Each listens on `https://<mgmt-ip>` (port 443) with a self-signed lab certificate that
+netlab creates at deploy, so pan-os-python, the `paloaltonetworks.panos` Ansible collection
+and plain `curl -k` work as they would against a real device (turn certificate verification
+off). Login `admin` / `admin` unless you set `MOCK_USER` / `MOCK_PASSWORD`.
+
+What makes it worth practising against:
+
+- **Commits validate references.** A rule naming an address, service or zone that does not
+  exist fails the commit job with PAN-OS style `... is not a valid reference` lines, and the
+  running config stays as it was. `<validate><full/></validate>` runs the same check without
+  committing.
+- **Policy match is evaluated**, not canned: `test security-policy-match` walks the running
+  rulebase with address objects, groups, service ports and registered tags, and falls back to
+  `intrazone-default` / `interzone-default` like a real firewall.
+- **User-ID tag registration** (`type=user-id`) feeds dynamic address groups and policy match.
+
+It is an API mock: it has no data plane, so traffic does not pass through it. The full list
+of calls is in `shared/lab/mocks/netauto_mocks/panos/app.py`.
+
+**Run automation from inside WSL.** The lab management networks (172.30.x.0/24) live on a
+Docker bridge inside the WSL VM, so Windows cannot reach them directly. Run scripts and
+Ansible in the Ubuntu shell (`cd /mnt/d/Network_Automation_LABS`).
 
 ### The portal
 

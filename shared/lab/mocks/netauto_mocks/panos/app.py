@@ -12,7 +12,12 @@ commit     ``<commit/>`` (firewall or Panorama), ``action=all`` + ``<commit-all>
 op         show system info | show jobs id N | show jobs all |
            show rule-hit-count ... | show devices connected |
            show high-availability state | request system external-list refresh |
-           revert config | save config to X | load config from X
+           revert config | save config to X | load config from X |
+           validate full | test security-policy-match ... |
+           show interface all|<name> | show routing route |
+           show object registered-ip all | show object dynamic-address-group all |
+           show devicegroups | show templates (Panorama)
+user-id    ``<uid-message>`` register / unregister IP tags (dynamic address groups)
 export     category=configuration (running config, used for backups)
 =========  ================================================================
 
@@ -20,6 +25,9 @@ Realistic behaviour that client code has to handle:
 
 * Commits are asynchronous. The first ``show jobs`` poll returns ``ACT``,
   and later polls return ``FIN``.
+* Commits validate references (see ``ops.validate``): a rule naming an address,
+  service or zone that does not exist fails the commit job with PAN-OS style
+  "... is not a valid reference" details, and the running config is unchanged.
 * "There are no changes to commit" comes back with no job id, which is the idempotent path.
 * Candidate and running configs are separate. ``revert config`` discards candidate changes.
 * Faults you can inject via ``POST /_mock/faults``: ``commit_fail``, ``commit_lock``,
@@ -46,6 +54,7 @@ from fastapi import FastAPI, Request, Response
 from fastapi.responses import JSONResponse
 
 from ..common import Faults, check_credentials, install_mock_controls, load_json, load_text
+from . import ops
 from . import xpath as xp
 
 Mode = Literal["firewall", "panorama"]
@@ -117,6 +126,7 @@ class PanosState:
         self.hitcounts: dict[str, dict[str, dict[str, int]]] = load_json("panos", "hitcounts.json")
         self.system: dict[str, str] = load_json("panos", "system_info.json")[self.mode]
         self.pushed: list[str] = []
+        self.registry = ops.Registry()
 
     # -- jobs
     def new_job(
@@ -213,6 +223,7 @@ def create_app(mode: Mode | None = None) -> FastAPI:
             "commit": _commit,
             "op": _op,
             "export": _export,
+            "user-id": _user_id,
         }.get(rtype)
         if handler is None:
             return Response(_error(f"Invalid type {rtype!r}", "17"), 400, media_type=XML)
@@ -309,12 +320,18 @@ def create_app(mode: Mode | None = None) -> FastAPI:
         else:
             if not state.dirty():
                 return Response(_msg("There are no changes to commit.", code="19"), media_type=XML)
-            fail = faults.consume("commit_fail")
-            details = (
-                ["Validation Error:", " rulebase -> security -> rules is invalid (injected fault)"]
-                if fail
-                else ["Configuration committed successfully"]
-            )
+            errors = ops.validate(state.candidate)
+            injected = faults.consume("commit_fail")
+            fail = injected or bool(errors)
+            if errors:
+                details = ["Validation Error:", *errors, "Commit failed"]
+            elif injected:
+                details = [
+                    "Validation Error:",
+                    " rulebase -> security -> rules is invalid (injected fault)",
+                ]
+            else:
+                details = ["Configuration committed successfully"]
             job = state.new_job("Commit", fail, copy.deepcopy(state.candidate), details)
         body = _result(
             _text("msg", f"Commit job enqueued with jobid {job.id}"), _text("job", job.id)
@@ -382,6 +399,47 @@ def create_app(mode: Mode | None = None) -> FastAPI:
             job = state.new_job("EDLRefresh", False, None, [f"EDL {leaf or 'all'} refreshed"])
             return Response(_resp(body=_result(_text("job", job.id))), media_type=XML)
 
+        if toks[:2] == ["validate", "full"]:
+            errors = ops.validate(state.candidate)
+            lines = ["Validation Error:", *errors] if errors else ["Configuration is valid"]
+            job = state.new_job("Validate", bool(errors), None, lines)
+            body = _result(
+                _text("msg", f"Validate job enqueued with jobid {job.id}"), _text("job", job.id)
+            )
+            return Response(_resp(body=body), media_type=XML)
+
+        if toks[:2] == ["test", "security-policy-match"]:
+            if state.mode == "panorama":
+                return _firewall_only("test security-policy-match")
+            return _policy_match(cmd)
+
+        if toks[:2] == ["show", "interface"]:
+            if state.mode == "panorama":
+                return _firewall_only("show interface")
+            return Response(_resp(body=_result(*_interfaces(leaf))), media_type=XML)
+
+        if toks[:2] == ["show", "routing"] and "route" in toks:
+            if state.mode == "panorama":
+                return _firewall_only("show routing route")
+            return Response(_resp(body=_result(*_routes())), media_type=XML)
+
+        if key in {"show object registered-ip", "show object dynamic-address-group"}:
+            return Response(_resp(body=_registered(toks[2])), media_type=XML)
+
+        if key == "show devicegroups":
+            if state.mode != "panorama":
+                return Response(
+                    _error("show devicegroups is a Panorama command", "17"), 400, media_type=XML
+                )
+            return Response(_resp(body=_result(_device_groups())), media_type=XML)
+
+        if key == "show templates":
+            if state.mode != "panorama":
+                return Response(
+                    _error("show templates is a Panorama command", "17"), 400, media_type=XML
+                )
+            return Response(_resp(body=_result(_templates())), media_type=XML)
+
         if toks[:2] == ["revert", "config"]:
             state.candidate = copy.deepcopy(state.running)
             return Response(_msg("Candidate configuration reverted"), media_type=XML)
@@ -397,6 +455,177 @@ def create_app(mode: Mode | None = None) -> FastAPI:
             return Response(_msg(f"Config loaded from {leaf}"), media_type=XML)
 
         return Response(_error(f"Unknown command: {' '.join(toks)}", "17"), 400, media_type=XML)
+
+    def _firewall_only(what: str) -> Response:
+        return Response(
+            _error(f"{what} is a firewall command, not Panorama", "17"), 400, media_type=XML
+        )
+
+    def _policy_match(cmd: Element) -> Response:
+        spm = cmd.find("security-policy-match")
+        if spm is None:
+            return Response(_error("missing security-policy-match", "17"), 400, media_type=XML)
+
+        def field(tag: str) -> str:
+            el = spm.find(tag)
+            return (el.text or "").strip() if el is not None else ""
+
+        port = field("destination-port")
+        flow = ops.Flow(
+            from_zone=field("from"),
+            to_zone=field("to"),
+            source=field("source"),
+            destination=field("destination"),
+            protocol=field("protocol"),
+            port=int(port) if port.isdigit() else None,
+            application=field("application"),
+        )
+        for ip in (flow.source, flow.destination):
+            if ip and ops.literal_interval(ip) is None:
+                return Response(
+                    _error(f"{ip} is not a valid IP address", "17"), 400, media_type=XML
+                )
+        idx, rule = ops.policy_match(state.running, flow, state.registry)
+        rules = Element("rules")
+        if rule is not None:
+            entry = SubElement(rules, "entry", name=rule.get("name", ""))
+            entry.append(_text("index", idx))
+            for k, v in ops.rule_summary(rule).items():
+                entry.append(_text(k, v))
+        else:  # PAN-OS falls through to the implicit default rules
+            intra = bool(flow.from_zone) and flow.from_zone == flow.to_zone
+            entry = SubElement(
+                rules, "entry", name="intrazone-default" if intra else "interzone-default"
+            )
+            entry.append(_text("action", "allow" if intra else "deny"))
+        return Response(_resp(body=_result(rules)), media_type=XML)
+
+    def _interfaces(name: str) -> list[Element]:
+        wanted = [i for i in ops.interfaces(state.running) if name in {"", "all", i.name}]
+        ifnet, hw = Element("ifnet"), Element("hw")
+        for n, i in enumerate(wanted, start=16):
+            e = SubElement(ifnet, "entry")
+            for k, v in (
+                ("name", i.name),
+                ("zone", i.zone),
+                ("fwd", f"vr:{i.vr}" if i.vr else "N/A"),
+                ("vsys", 1),
+                ("ip", i.ip),
+                ("id", n),
+                ("tag", 0),
+            ):
+                e.append(_text(k, v))
+            h = SubElement(hw, "entry")
+            mac = f"00:1b:17:00:01:{n:02x}"
+            for k, v in (
+                ("name", i.name),
+                ("state", "up"),
+                ("speed", 10000),
+                ("duplex", "full"),
+                ("mac", mac),
+                ("mode", "(autoneg)"),
+                ("id", n),
+            ):
+                h.append(_text(k, v))
+        return [ifnet, hw]
+
+    def _routes() -> list[Element]:
+        out = [_text("flags", "flags: A:active, ?:loose, C:connect, H:host, S:static, ~:internal")]
+        for r in ops.routes(state.running):
+            e = Element("entry")
+            for k, v in (
+                ("virtual-router", r.vr),
+                ("destination", r.destination),
+                ("nexthop", r.nexthop),
+                ("metric", r.metric),
+                ("flags", r.flags),
+                ("age", ""),
+                ("interface", r.interface),
+                ("route-table", "unicast"),
+            ):
+                e.append(_text(k, v))
+            out.append(e)
+        return out
+
+    def _registered(kind: str) -> Element:
+        body = _result()
+        if kind == "registered-ip":
+            for ip, tags in sorted(state.registry.tags.items()):
+                e = SubElement(body, "entry", ip=ip, from_agent="0", persistent="1")
+                tag_el = SubElement(e, "tag")
+                for t in sorted(tags):
+                    tag_el.append(_text("member", t))
+            body.append(_text("count", len(state.registry.tags)))
+            return body
+        dags = SubElement(body, "dyn-addr-grp")
+        config = state.running
+        for scope in ops.scopes_for(config, ops.vsys_node(config)) + [
+            dg
+            for dg in (ops.device_group_node(config, n) for n, _ in ops.device_groups(config))
+            if dg is not None
+        ]:
+            for grp in scope.findall("address-group/entry"):
+                flt = grp.find("dynamic/filter")
+                if flt is None:
+                    continue
+                e = SubElement(dags, "entry")
+                e.append(_text("group-name", grp.get("name", "")))
+                e.append(_text("filter", flt.text or ""))
+                members = SubElement(e, "member-list")
+                for ip in state.registry.matching(flt.text or ""):
+                    SubElement(members, "entry", name=ip, type="registered-ip")
+        return body
+
+    def _device_groups() -> Element:
+        connected = {d["serial"]: d for d in load_json("panos", "managed_devices.json")}
+        out = Element("devicegroups")
+        for name, serials in ops.device_groups(state.running):
+            dg = SubElement(out, "entry", name=name)
+            devs = SubElement(dg, "devices")
+            for serial in serials:
+                d = SubElement(devs, "entry", name=serial)
+                info = connected.get(serial, {})
+                d.append(_text("serial", serial))
+                d.append(_text("connected", "yes" if info else "no"))
+                for k in ("hostname", "ip-address", "sw-version"):
+                    if k in info:
+                        d.append(_text(k, info[k]))
+        return out
+
+    def _templates() -> Element:
+        out = Element("templates")
+        for name in ops.templates(state.running):
+            SubElement(out, "entry", name=name)
+        for name, members, serials in ops.template_stacks(state.running):
+            ts = SubElement(out, "entry", name=name)
+            ts.append(_text("template-stack", "yes"))
+            tpl = SubElement(ts, "templates")
+            for m in members:
+                tpl.append(_text("member", m))
+            devs = SubElement(ts, "devices")
+            for s in serials:
+                SubElement(devs, "entry", name=s)
+        return out
+
+    def _user_id(p: dict[str, str]) -> Response:
+        """``type=user-id``: register/unregister IP tags (what dynamic address groups use)."""
+        msg = safe_fromstring(p.get("cmd", ""))
+        payload = msg.find("payload")
+        if msg.tag != "uid-message" or payload is None:
+            return Response(
+                _error("cmd must be a <uid-message> with a <payload>", "17"), 400, media_type=XML
+            )
+        for action in ("register", "unregister"):
+            for entry in payload.findall(f"{action}/entry"):
+                ip = entry.get("ip", "")
+                if ops.literal_interval(ip) is None or "/" in ip or "-" in ip:
+                    return Response(_error(f"invalid ip {ip!r}", "17"), 400, media_type=XML)
+                tags = [(m.text or "").strip() for m in entry.findall("tag/member")]
+                if action == "register":
+                    state.registry.register(ip, tags)
+                else:
+                    state.registry.unregister(ip, tags)
+        return Response(_resp(body=_result(_text("uid-response", "ok"))), media_type=XML)
 
     def _hit_counts(cmd: Element) -> Element:
         dg = cmd.find(".//device-group/entry")

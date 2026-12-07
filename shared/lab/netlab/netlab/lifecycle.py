@@ -20,6 +20,7 @@ from . import host, images
 from .models import Catalog, Lab, builtin_labs_dir, load_lab
 from .plan import (
     DEFAULT_RESERVE_MB,
+    TLS_DIR,
     Plan,
     PlanError,
     make_plan,
@@ -158,9 +159,53 @@ def _clab(args: list[str], on_line: LineSink | None, *, check: bool = True) -> i
     )
 
 
+def ensure_lab_cert(plan: Plan, d: Path, on_line: LineSink | None = None) -> None:
+    """Self-signed certificate for nodes with ``lab_tls`` (API mocks serving HTTPS).
+
+    Made once per lab with openssl on the lab host and reused on redeploy. The key is
+    lab-only and lives in the gitignored lab directory.
+    """
+    if not any(pn.device.lab_tls for pn in plan.nodes):
+        return
+    tls = d / TLS_DIR
+    if (tls / "cert.pem").exists() and (tls / "key.pem").exists():
+        return
+    tls.mkdir(parents=True, exist_ok=True)
+    names = ",".join(f"DNS:{pn.name}" for pn in plan.nodes if pn.device.lab_tls)
+    ips = ",".join(f"IP:{pn.mgmt_ip}" for pn in plan.nodes if pn.device.lab_tls)
+    linux = host.to_linux_path(tls)
+    if on_line:
+        on_line(f"+ openssl: lab certificate for {names.replace('DNS:', '')}")
+    host.run(
+        [
+            "openssl",
+            "req",
+            "-x509",
+            "-newkey",
+            "rsa:2048",
+            "-nodes",
+            "-days",
+            "825",
+            "-subj",
+            f"/CN=netlab-{plan.lab.name}",
+            "-addext",
+            f"subjectAltName={names},{ips}",
+            "-keyout",
+            f"{linux}/key.pem",
+            "-out",
+            f"{linux}/cert.pem",
+        ],
+        root=False,
+        timeout=60,
+    )
+    # the mock runs as an unprivileged user inside the container
+    host.run(["chmod", "644", f"{linux}/key.pem", f"{linux}/cert.pem"], root=False, check=False)
+
+
 def deploy(plan: Plan, *, reconfigure: bool = False, on_line: LineSink | None = None) -> Path:
     """Write the lab files and start the lab. Prechecks (images, RAM) are the caller's job."""
     d = write_lab_files(plan)
+    ensure_lab_cert(plan, d, on_line)
     args = ["deploy", "-t", host.to_linux_path(topology_path(plan.lab))]
     if reconfigure:
         args.append("--reconfigure")

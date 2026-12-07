@@ -129,14 +129,15 @@ devices:
       method: vrnetlab
       dir: paloalto/pan
 
-  paloalto-panorama-mock:
-    title: Palo Alto Panorama (repo API mock)
+  paloalto-pavm-mock:
+    title: Palo Alto firewall (repo API mock)
     vendor: paloalto
-    role: manager
+    role: firewall
     kind: linux
     image_repo: netauto-mocks
     default_tag: "0.1.0"
-    cmd: panorama --host 0.0.0.0 --port 8000
+    cmd: panos --host 0.0.0.0 --port 443 --tls-cert /tls/cert.pem --tls-key /tls/key.pem
+    lab_tls: true
     ram_mb: 128
     cpus: 1
     uses_kvm: false
@@ -144,10 +145,36 @@ devices:
     username: admin
     password_env: MOCK_PASSWORD
     ansible_network_os: ""
-    nornir_platform: ""
+    nornir_platform: paloalto_panos
     get_image: >-
-      Built from this repo: `docker compose -f shared/lab/compose/mocks.yml build`
-      (run it where containerlab runs, inside WSL). API on http://<mgmt-ip>:8000.
+      Built from this repo: `netlab image-build paloalto-pavm-mock` (runs the mocks compose
+      build inside WSL). PAN-OS XML + REST API on https://<mgmt-ip> (self-signed lab cert).
+      No data-plane ports: it answers the management API only.
+    console: [sh]
+    build:
+      method: repo
+      dir: shared/lab/compose/mocks.yml
+
+  paloalto-panorama-mock:
+    title: Palo Alto Panorama (repo API mock)
+    vendor: paloalto
+    role: manager
+    kind: linux
+    image_repo: netauto-mocks
+    default_tag: "0.1.0"
+    cmd: panorama --host 0.0.0.0 --port 443 --tls-cert /tls/cert.pem --tls-key /tls/key.pem
+    lab_tls: true
+    ram_mb: 128
+    cpus: 1
+    uses_kvm: false
+    max_ports: 0
+    username: admin
+    password_env: MOCK_PASSWORD
+    ansible_network_os: ""
+    nornir_platform: paloalto_panos
+    get_image: >-
+      Built from this repo: `netlab image-build paloalto-panorama-mock` (runs the mocks
+      compose build inside WSL). Panorama XML + REST API on https://<mgmt-ip> (self-signed lab cert).
     console: [sh]
     build:
       method: repo

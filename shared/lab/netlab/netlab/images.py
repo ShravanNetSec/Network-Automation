@@ -65,11 +65,13 @@ def is_present(image: str, dev: Device, local: set[str]) -> bool:
     return image in local or dev.build.method == "pull"
 
 
-def build(dev_id: str, dev: Device, vendor_file: Path, repo_root: Path, state_dir: Path) -> str:
-    """Build a local image from ``vendor_file``; returns the image name it produced."""
-    if not vendor_file.is_file():
-        raise host.HostError(f"{vendor_file} not found")
-    src = host.to_linux_path(vendor_file.resolve())
+def build(
+    dev_id: str, dev: Device, vendor_file: Path | None, repo_root: Path, state_dir: Path
+) -> str:
+    """Build a local image from ``vendor_file``; returns the image name it produced.
+
+    ``repo`` images are built from this repository and need no vendor file.
+    """
     method = dev.build.method
     if method == "pull":
         raise host.HostError(f"{dev_id} is a public image; nothing to build")
@@ -77,6 +79,11 @@ def build(dev_id: str, dev: Device, vendor_file: Path, repo_root: Path, state_di
         compose = host.to_linux_path(repo_root / dev.build.dir)
         host.run(["docker", "compose", "-f", compose, "build"], capture=False)
         return dev.default_image
+    if vendor_file is None or not vendor_file.is_file():
+        raise host.HostError(
+            f"{dev_id} needs the downloaded vendor file: {vendor_file or 'none given'}"
+        )
+    src = host.to_linux_path(vendor_file.resolve())
     if method == "docker-import":
         tag = _ceos_tag(vendor_file.name) or dev.default_tag
         image = f"{dev.image_repo}:{tag}"

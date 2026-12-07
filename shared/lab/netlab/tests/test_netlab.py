@@ -160,7 +160,37 @@ def test_panorama_mock_node_runs_mock_command() -> None:
     plan = make_plan(resolve_lab("security-edge"), CAT)
     pano = render_topology(plan, Path("."))["topology"]["nodes"]["pano"]
     assert pano["cmd"].startswith("panorama")
+    assert "--port 443 --tls-cert /tls/cert.pem" in pano["cmd"]
+    assert pano["binds"] == ["tls:/tls:ro"]
     assert pano["image"] == "netauto-mocks:0.1.0"
+    inv = render_ansible_inventory(plan)["all"]["children"]["paloalto_panorama_mock"]["vars"]
+    assert inv["ansible_connection"] == "local"  # PAN-OS API from the controller, like PA-VM
+    assert "MOCK_PASSWORD" in inv["ansible_password"]
+
+
+def test_lab_cert_made_once_for_mock_labs(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    from netlab import lifecycle
+
+    calls: list[list[str]] = []
+
+    def fake_run(cmd: list[str], **_: object) -> host.Result:
+        calls.append(list(cmd))
+        if cmd[0] == "openssl":
+            Path(cmd[cmd.index("-out") + 1]).write_text("cert")
+            Path(cmd[cmd.index("-keyout") + 1]).write_text("key")
+        return host.Result(0, "", "")
+
+    monkeypatch.setattr(host, "run", fake_run)
+    monkeypatch.setattr(host, "to_linux_path", lambda p: str(p))
+    plan = make_plan(resolve_lab("security-edge"), CAT)
+    lifecycle.ensure_lab_cert(plan, tmp_path)
+    ossl = next(c for c in calls if c[0] == "openssl")
+    assert "subjectAltName=DNS:pano,IP:172.30.2.12" in ossl
+    calls.clear()
+    lifecycle.ensure_lab_cert(plan, tmp_path)  # reused, not regenerated
+    assert calls == []
+    lifecycle.ensure_lab_cert(make_plan(resolve_lab("starter"), CAT), tmp_path / "x")
+    assert calls == []  # no mock nodes, no certificate
 
 
 def test_ansible_inventory_groups_and_no_plain_passwords() -> None:

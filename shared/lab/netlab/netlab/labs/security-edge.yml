@@ -6,7 +6,7 @@
 #                                              |
 #                                         core (Catalyst) --- pc1, pc2
 #
-#   pano (Panorama mock) sits on the management network only: http://<mgmt-ip>:8000
+#   pano (Panorama mock) sits on the management network only: https://<mgmt-ip> (lab cert)
 name: security-edge
 description: PA-VM firewall + IOS-XE ISP + Catalyst core + DMZ, Panorama mock.
 mgmt_subnet: 172.30.2.0/24
